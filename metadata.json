@@ -1,0 +1,6 @@
+{
+  "name": "Моя фотостудия",
+  "description": "Учёт фотосессий, доходов, расходов и лидов для фотографа.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

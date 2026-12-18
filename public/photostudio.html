@@ -1,0 +1,3186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>Моя фотостудия</title>
+<style>
+/* ===== Базовые переменные, фон и сброс ===== */
+@property --vis{syntax:'<number>';inherits:true;initial-value:0}
+:root{
+  --ink:#1c1030;--ink2:rgba(28,16,48,.68);--ink3:rgba(28,16,48,.5);
+  --acc:#5b2bb0;--acc2:#7b3fc4;
+  --spring:cubic-bezier(.22,1.2,.36,1);
+  --glass-bg:linear-gradient(160deg,rgba(255,255,255,.68) 0%,rgba(255,255,255,.40) 55%,rgba(255,255,255,.52) 100%);
+  --glass-edge:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.28),inset 0 0 0 .5px rgba(255,255,255,.6);
+  --glass-drop:0 18px 40px -12px rgba(70,28,140,.30),0 3px 8px rgba(70,28,140,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;width:100%;overflow-anchor:none;overflow-x:clip}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;
+  line-height:1.5;color:var(--ink);letter-spacing:-.011em;font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  background:linear-gradient(120deg,#ffe066,#ffd23f,#f4a8e6,#b57be8,#7b3fc4,#b57be8,#f4a8e6,#ffd23f,#ffe066);
+  background-size:300% 300%;background-attachment:fixed;animation:flow 18s ease-in-out infinite;
+  padding:max(20px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom));
+}
+body::before{
+  content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38% 30% at 14% 10%,rgba(255,255,255,.60),transparent 70%),
+    radial-gradient(42% 34% at 92% 26%,rgba(255,224,90,.50),transparent 70%),
+    radial-gradient(52% 40% at 12% 88%,rgba(106,46,196,.46),transparent 70%),
+    radial-gradient(40% 30% at 88% 90%,rgba(246,160,226,.50),transparent 70%);
+  filter:blur(24px);animation:drift 26s ease-in-out infinite alternate;will-change:transform;
+}
+@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(32px);opacity:0}to{transform:none;opacity:1}}
+@keyframes tabBump{0%{transform:scale(1)}45%{transform:scale(1.10)}100%{transform:scale(1)}}
+::selection{background:rgba(123,63,196,.28)}
+
+/* ===== Каркас и общее стекло ===== */
+.wrap{width:100%;max-width:760px;min-width:0;margin:0 auto}
+.hide{display:none}
+.glass{
+  background:var(--glass-bg);border:0;border-radius:24px;
+  backdrop-filter:blur(26px) saturate(185%);-webkit-backdrop-filter:blur(26px) saturate(185%);
+  box-shadow:var(--glass-edge),var(--glass-drop);
+}
+header{position:relative;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 6px 22px}
+h1{
+  margin:0;font-size:2.5rem;font-weight:800;letter-spacing:-.045em;line-height:1.05;min-width:0;
+  background:linear-gradient(135deg,#2a0f5e 0%,#5b2bb0 60%,#8a3fb8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.menu-wrap{position:relative;flex:none}
+.bk-btn{
+  position:relative;width:42px;height:42px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  color:var(--acc);cursor:pointer;transition:transform .2s var(--spring);padding:0;
+}
+.bk-btn:active{transform:scale(.94)}
+.bk-btn.is-on::after{
+  content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;
+  background:#16a34a;box-shadow:0 0 0 2px rgba(255,255,255,.92);
+}
+.top-menu{
+  display:none;position:absolute;right:0;top:calc(100% + 10px);width:min(348px,calc(100vw - 32px));z-index:25;
+  padding:14px;border-radius:24px;transform-origin:top right;
+  background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(249,243,255,.93));
+  backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
+  box-shadow:var(--glass-edge),0 28px 60px -14px rgba(50,15,110,.44),0 4px 14px rgba(50,15,110,.12);
+}
+.top-menu.open{display:block;animation:pop .24s var(--spring)}
+.tm-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tm-title{display:flex;align-items:center;gap:7px;font-size:.94rem;font-weight:750;color:var(--ink)}
+.tm-badge{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(22,163,74,.14);color:#0a5424}
+.tm-badge.off{background:rgba(28,16,48,.07);color:var(--ink2)}
+.tm-note{margin:0 0 10px;font-size:.8rem;line-height:1.4;color:var(--ink2)}
+.tm-warn{margin:0 0 10px;padding:8px 10px;border-radius:12px;font-size:.76rem;line-height:1.35;background:rgba(234,88,22,.11);color:#8a2700}
+.tm-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.72);margin-bottom:10px;font-size:.8rem}
+.tm-user span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;color:var(--ink)}
+.tm-link{border:0;background:transparent;padding:2px 6px;font:inherit;font-size:.76rem;font-weight:700;color:var(--acc);cursor:pointer;flex:none}
+.tm-path{
+  padding:10px 12px;border-radius:15px;margin-bottom:10px;
+  background:rgba(255,255,255,.74);border:1px solid rgba(60,20,120,.08);
+}
+.tm-path-l{font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+.tm-path-v{font-size:.86rem;font-weight:700;color:var(--ink);margin-top:2px;overflow-wrap:anywhere}
+.tm-path-f{font-size:.75rem;color:var(--ink2);margin-top:2px}
+.tm-pick{width:100%;margin-top:8px;padding:9px 12px;border-radius:12px;font-size:.82rem}
+.tm-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm-acts .btn{padding:11px 10px;border-radius:14px;font-size:.85rem;font-weight:700}
+.tm-acts .btn.ok{color:#fff;border:0;background:linear-gradient(165deg,#8a52e0,#5b2bb0 60%,#451f90);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.40),0 10px 18px -8px rgba(75,36,136,.52)}
+.tm-resume{width:100%;margin-bottom:8px;padding:11px 12px;border-radius:14px;font-size:.86rem;font-weight:700;color:#fff;border:0;background:linear-gradient(165deg,#8a52e0,#5b2bb0 60%,#451f90);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.40),0 10px 18px -8px rgba(75,36,136,.52)}
+.tm-regrant{width:100%;margin-top:8px;padding:9px 12px;border-radius:12px;font-size:.82rem;font-weight:700;color:#5b2bb0}
+.tm-sep{height:1px;background:rgba(91,43,176,.10);margin:12px 0}
+.tm-local{width:100%;padding:10px 12px;border-radius:14px;font-size:.84rem;font-weight:650}
+.tm-msg{display:none;margin-top:10px;padding:8px 10px;border-radius:12px;font-size:.79rem;font-weight:650;line-height:1.35}
+.tm-msg.show{display:block}
+.tm-msg.ok{background:rgba(22,163,74,.14);color:#0a5424}
+.tm-msg.err{background:rgba(218,48,68,.12);color:#8a1020}
+.gsi-material-button{
+  -moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;
+  background-color:#fff;background-image:none;border:1px solid #747775;border-radius:20px;
+  box-sizing:border-box;color:#1f1f1f;cursor:pointer;font-family:'Roboto',-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px;height:40px;letter-spacing:.25px;outline:none;overflow:hidden;padding:0 12px;
+  position:relative;text-align:center;transition:background-color .218s,border-color .218s,box-shadow .218s;
+  vertical-align:middle;white-space:nowrap;width:100%;max-width:400px;min-width:min-content;
+}
+.gsi-material-button .gsi-material-button-icon{height:20px;margin-right:12px;min-width:20px;width:20px}
+.gsi-material-button .gsi-material-button-content-wrapper{display:flex;align-items:center;flex-direction:row;flex-wrap:nowrap;height:100%;justify-content:center;position:relative;width:100%}
+.gsi-material-button .gsi-material-button-contents{flex-grow:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.gsi-material-button .gsi-material-button-state{transition:opacity .218s;bottom:0;left:0;opacity:0;position:absolute;right:0;top:0}
+.gsi-material-button:disabled{cursor:default;background-color:#ffffff61;border-color:#1f1f1f1f}
+.gsi-material-button:disabled .gsi-material-button-contents,.gsi-material-button:disabled .gsi-material-button-icon{opacity:38%}
+.gsi-material-button:not(:disabled):hover{box-shadow:0 1px 2px 0 rgba(60,64,67,.30),0 1px 3px 1px rgba(60,64,67,.15)}
+.gsi-material-button:not(:disabled):hover .gsi-material-button-state{background-color:#303030;opacity:8%}
+.gsi-material-button:not(:disabled):active .gsi-material-button-state{background-color:#303030;opacity:12%}
+.dd-btn:focus-visible,.dd-opt:focus-visible,.btn:focus-visible,.add:focus-visible,.bk-btn:focus-visible,
+.plus:focus-visible,.exr .rm:focus-visible,.tab:focus-visible,.due:focus-visible,.rng-btn:focus-visible,
+.date-btn:focus-visible,.date-clr:focus-visible,.bk-mode:focus-visible,.tm-link:focus-visible,.f-item:focus-visible{
+  outline:2px solid #7b3fc4;outline-offset:2px;
+}
+.cal-nav:focus-visible,.cal-g .d:focus-visible{outline:2px solid #7b3fc4;outline-offset:1px}
+.sess .top:focus-visible{outline:2px solid #7b3fc4;outline-offset:4px;border-radius:8px}
+
+/* ===== Напоминание о лидах ===== */
+.due{
+  display:none;width:100%;margin:0 0 14px;padding:12px 16px;text-align:left;font:inherit;font-weight:500;color:var(--ink);cursor:pointer;
+  border:0;border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(222,200,255,.58));
+  box-shadow:var(--glass-edge),0 12px 26px -10px rgba(91,43,176,.45);
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+}
+.due.show{display:block}
+
+/* ===== Выбор периода и календарь ===== */
+.dd{position:relative;margin:0 0 10px}
+.dd.open{z-index:8}
+.dd-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:15px 18px;font:inherit;font-weight:650;color:var(--ink);border:0;cursor:pointer;transition:transform .2s var(--spring)}
+.dd-btn:active{transform:scale(.985)}
+.chev{font-size:.85rem;color:var(--ink3);transition:transform .3s var(--spring)}
+.dd.open .chev{transform:rotate(180deg)}
+.dd-list{
+  display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:5;padding:8px;border:0;border-radius:22px;
+  background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(250,244,255,.93));
+  backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
+  box-shadow:var(--glass-edge),0 28px 60px -14px rgba(50,15,110,.42),0 4px 14px rgba(50,15,110,.12);
+}
+.dd.open .dd-list{display:block;animation:pop .26s var(--spring)}
+.dd-opt{display:block;width:100%;text-align:left;padding:13px 14px;font:inherit;border:0;border-radius:14px;background:transparent;color:var(--ink);cursor:pointer;transition:background .15s ease}
+.dd-opt:active{background:rgba(91,43,176,.10)}
+.dd-opt[aria-selected=true]{background:linear-gradient(135deg,rgba(123,63,196,.18),rgba(91,43,176,.12));color:#3a1580;font-weight:700}
+
+.custom{display:none;margin:0 0 10px}
+.custom.show{display:block;position:relative;z-index:7}
+.rng-btn{width:100%;display:flex;align-items:center;gap:10px;padding:13px 16px;border:0;font:inherit;font-weight:650;color:var(--ink);cursor:pointer;border-radius:20px;transition:transform .2s var(--spring)}
+.rng-btn:active{transform:scale(.985)}
+.rng-btn svg{color:var(--acc);flex:none}
+.cal{
+  display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:6;padding:12px 12px 10px;border-radius:24px;
+  background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(250,244,255,.94));
+  backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
+  box-shadow:inset 0 1.5px 0 #fff,0 28px 60px -14px rgba(50,15,110,.42),0 4px 14px rgba(50,15,110,.12);
+}
+.cal.open{display:block;animation:pop .26s var(--spring)}
+.date-wrap{position:relative}
+.date-labels{display:grid;grid-template-columns:1fr 116px;gap:8px}
+.date-labels label{margin:14px 0 5px}
+.date-field{display:flex;align-items:center;gap:8px}
+.date-btn{
+  flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:13px 14px;font:inherit;font-size:1rem;font-weight:550;
+  color:var(--ink);text-align:left;border:0;border-radius:15px;cursor:pointer;
+  background:rgba(255,255,255,.76);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.94),inset 0 1px 3px rgba(60,20,120,.11),0 2px 6px -2px rgba(70,28,140,.08);
+  transition:box-shadow .2s ease,background .2s ease,transform .2s var(--spring);
+}
+.date-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.date-btn:active{transform:scale(.99)}
+.date-btn svg{color:var(--acc);flex:none}
+.date-btn.is-empty span{color:var(--ink3);font-weight:400}
+.time-inp{width:116px;flex:none;height:46px;padding:0 10px;text-align:center;font-weight:550;font-variant-numeric:tabular-nums}
+.date-clr{
+  width:42px;height:46px;flex:none;border:0;border-radius:15px;font:inherit;font-size:1.25rem;line-height:1;
+  color:var(--ink2);background:rgba(28,16,48,.07);cursor:pointer;transition:transform .2s var(--spring),background .15s ease;
+}
+.date-clr:active{transform:scale(.94);background:rgba(28,16,48,.13)}
+.soc-edit{display:grid;gap:8px}
+.soc-nets{display:flex;flex-wrap:wrap;gap:6px}
+.soc-net{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:12px;border:1px solid rgba(60,20,120,.10);
+  background:rgba(255,255,255,.64);color:var(--ink2);font:inherit;font-size:.76rem;font-weight:650;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .18s var(--spring),background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.soc-net:active{transform:scale(.95)}
+.soc-net svg{width:15px;height:15px;flex:none}
+.soc-net[aria-pressed=true]{
+  background:#fff;color:var(--ink);border-color:rgba(123,63,196,.45);font-weight:720;
+  box-shadow:inset 0 1px 0 #fff,0 3px 10px -3px rgba(75,36,136,.24);
+}
+.soc-net:focus-visible,.soc-link:focus-visible{outline:2px solid #7b3fc4;outline-offset:2px}
+.soc-link{
+  display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:6px 11px;border-radius:12px;max-width:100%;
+  font-size:.82rem;font-weight:650;color:var(--ink);text-decoration:none;
+  background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 8px -3px rgba(60,20,120,.18);
+  transition:transform .18s var(--spring),background .18s ease;
+}
+.soc-link:active{transform:scale(.97);background:rgba(255,255,255,.88)}
+.soc-link.soc-static{cursor:default}
+.soc-link.soc-static:active{transform:none;background:rgba(255,255,255,.66)}
+.soc-link svg{width:15px;height:15px;flex:none}
+.soc-link span:first-of-type{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soc-go{font-size:.76rem;color:var(--ink3);flex:none}
+.sheet .cal{position:static;margin-top:8px;box-shadow:inset 0 1.5px 0 #fff,0 14px 32px -10px rgba(50,15,110,.26),0 2px 8px rgba(50,15,110,.08)}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-t{font-weight:700;letter-spacing:-.02em;font-size:.98rem}
+.cal-nav{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--acc);font:inherit;font-size:1.5rem;line-height:1;cursor:pointer;transition:background .15s ease,transform .2s var(--spring)}
+.cal-nav:active{background:rgba(91,43,176,.12);transform:scale(.92)}
+.cal-w,.cal-g{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-w span{text-align:center;font-size:.68rem;font-weight:650;color:var(--ink3);padding:4px 0 6px}
+.cal-g i{height:40px}
+.cal-g .d{height:40px;border:0;padding:0;background:transparent;font:inherit;font-size:.93rem;font-weight:550;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cal-g .d span{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .2s var(--spring)}
+.cal-g .d:active span{transform:scale(.9)}
+.cal-g .d.today span{box-shadow:inset 0 0 0 1.5px rgba(91,43,176,.45)}
+.cal-g .d.mid{background:rgba(123,63,196,.13)}
+.cal-g .d.start{background:linear-gradient(90deg,transparent 50%,rgba(123,63,196,.13) 50%)}
+.cal-g .d.end{background:linear-gradient(90deg,rgba(123,63,196,.13) 50%,transparent 50%)}
+.cal-g .d.sel span{background:linear-gradient(160deg,#8a52e0,#5b2bb0);color:#fff;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 12px -4px rgba(75,36,136,.55)}
+.cal-hint{text-align:center;font-size:.76rem;color:var(--ink3);padding:8px 0 2px}
+.range{font-size:.85rem;color:var(--ink2);margin:0 6px 14px}
+.range:empty{display:none}
+
+/* ===== Статистика, вкладки и главная кнопка ===== */
+.inc{padding:22px 22px 20px;margin-bottom:12px;border-radius:28px}
+.inc .t{font-size:.78rem;font-weight:600;letter-spacing:.02em;color:var(--ink2)}
+.inc .big{
+  font-size:2.7rem;font-weight:800;letter-spacing:-.05em;line-height:1.08;margin-top:2px;
+  background:linear-gradient(135deg,#1f0b46,#5b2bb0);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.inc .sm{font-size:.8rem;color:var(--ink3);margin-top:2px}
+.inc .plan{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.7);box-shadow:0 -1px 0 rgba(91,43,176,.08)}
+.inc .mid{font-size:1.6rem;font-weight:750;letter-spacing:-.035em;color:var(--acc);line-height:1.2}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{padding:16px 14px;border-radius:22px;min-width:0}
+.stat .l{font-size:.72rem;font-weight:600;color:var(--ink2);letter-spacing:.01em}
+.stat .v{font-size:1.2rem;font-weight:750;letter-spacing:-.03em;margin-top:6px;word-break:break-word}
+
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:22px;margin-top:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.20));
+  box-shadow:inset 0 1px 2px rgba(60,20,120,.14),inset 0 0 0 .5px rgba(255,255,255,.55);
+}
+.tab{padding:12px;font:inherit;font-weight:650;border:0;border-radius:17px;background:transparent;color:var(--ink2);cursor:pointer;transition:background .3s var(--spring),color .2s ease,box-shadow .3s ease,transform .2s var(--spring)}
+.tab:active{transform:scale(.97)}
+.tab[aria-selected=true]{background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(255,255,255,.82));color:#3a1580;box-shadow:0 6px 16px -4px rgba(60,20,130,.32),inset 0 1px 0 #fff}
+.st-tabs{
+  display:flex;gap:4px;padding:4px;border-radius:18px;margin:0 0 10px;max-width:100%;min-width:0;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.20));
+  box-shadow:inset 0 1px 2px rgba(60,20,120,.14),inset 0 0 0 .5px rgba(255,255,255,.55);
+}
+.st-tabs::-webkit-scrollbar{display:none}
+.st-tabs.hide{display:none}
+.st-tab{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:0;border-radius:14px;
+  font:inherit;font-size:.8rem;font-weight:650;white-space:nowrap;color:var(--ink2);background:transparent;cursor:pointer;
+  transition:background .25s var(--spring),color .2s ease,box-shadow .25s ease,transform .2s var(--spring);
+}
+.st-tab:active{transform:scale(.96)}
+.st-tab[aria-selected=true]{background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(255,255,255,.82));color:#3a1580;box-shadow:0 5px 14px -4px rgba(60,20,130,.30),inset 0 1px 0 #fff}
+.st-tab .sdot{width:8px;height:8px;margin-right:0;flex:none}
+.st-cnt{font-size:.72rem;font-weight:700;opacity:.62}
+.st-tab[aria-selected=true] .st-cnt{opacity:.78}
+.st-tab:focus-visible{outline:2px solid #7b3fc4;outline-offset:1px}
+.st-tab.bump{animation:tabBump .30s var(--spring)}
+.sess-fly{position:fixed;z-index:9;margin:0;pointer-events:none;overflow:hidden;transform-origin:center center;will-change:transform,opacity;transition:transform .34s cubic-bezier(.32,0,.18,1),opacity .30s ease}
+.sess.leaving{pointer-events:none;overflow:hidden}
+
+.add{
+  width:100%;margin:16px 0 10px;padding:17px;border:0;border-radius:22px;font:inherit;font-size:1.05rem;font-weight:700;letter-spacing:-.015em;color:#fff;cursor:pointer;
+  background:linear-gradient(165deg,#8a52e0 0%,#5b2bb0 55%,#451f90 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.42),inset 0 -2px 6px rgba(20,5,60,.25),0 16px 30px -8px rgba(75,36,136,.62),0 3px 8px rgba(75,36,136,.25);
+  text-shadow:0 1px 2px rgba(20,5,60,.3);transition:transform .25s var(--spring),box-shadow .25s ease;
+}
+.add:active{transform:scale(.97)}
+
+/* ===== Список карточек ===== */
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.day{display:flex;align-items:center;gap:8px;margin:4px 4px -4px;min-width:0;font-size:.68rem;font-weight:600;line-height:1;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.day::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,0))}
+.item{padding:16px;border-radius:24px;min-width:0;max-width:100%;transition:transform .25s var(--spring)}
+.sess{padding:11px 15px;border-radius:20px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;min-width:0}
+.sess .top{cursor:pointer;align-items:center}
+.top>div:first-child{min-width:0;flex:1}
+.name{font-size:1.05rem;font-weight:720;letter-spacing:-.025em}
+.sess .name{font-size:.98rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.date{font-size:.84rem;color:var(--ink2)}
+.sess .date{font-size:.78rem;line-height:1.25;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{font-weight:750;white-space:nowrap;flex:none;letter-spacing:-.025em;color:#2f1266}
+.sess .price{font-size:.96rem;line-height:1.25}
+.ch{display:inline-block;margin-left:5px;font-weight:400;color:var(--ink3);transition:transform .3s var(--spring)}
+.sess.open .ch{transform:rotate(180deg)}
+.more{display:none}
+.sess.open .more{display:flow-root;padding-top:4px;padding-bottom:4px}
+.sess.open .pl,.sess.open .sdot{display:none}
+.sess.open .name,.sess.open .date{white-space:normal;overflow-wrap:anywhere}
+.info{margin-top:6px;font-size:.85rem;color:var(--ink2);overflow-wrap:anywhere}
+.info a,.date a{color:inherit}
+.s0{--orb1:#8ac8ff;--orb2:#2563eb;--orb3:#132f82;--bd-bg:linear-gradient(160deg,rgba(235,243,255,.95),rgba(202,221,255,.88));--bd-line:rgba(44,98,235,.34);--bd-fg:#15338a}
+.s1{--orb1:#ffd099;--orb2:#f95716;--orb3:#9e2400;--bd-bg:linear-gradient(160deg,rgba(255,240,230,.96),rgba(255,212,184,.90));--bd-line:rgba(234,88,22,.36);--bd-fg:#8a2700}
+.s2{--orb1:#a8f7ba;--orb2:#16a34a;--orb3:#0a5424;--bd-bg:linear-gradient(160deg,rgba(226,253,232,.95),rgba(178,242,192,.90));--bd-line:rgba(22,163,74,.36);--bd-fg:#0a4d21}
+.sdot{
+  display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:0;margin-right:7px;
+  background:
+    radial-gradient(circle at 33% 28%,rgba(255,255,255,.92) 0%,rgba(255,255,255,.28) 20%,transparent 44%),
+    radial-gradient(circle at 35% 30%,var(--orb1) 0%,var(--orb2) 52%,var(--orb3) 100%);
+  box-shadow:inset 0 -2px 3px rgba(15,8,40,.34),inset 0 1px 1px rgba(255,255,255,.8),0 1px 2px rgba(20,10,45,.18);
+}
+.badge,.rem{
+  display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:5px 12px;border-radius:99px;
+  font-size:.78rem;font-weight:700;letter-spacing:-.01em;
+  background:var(--bd-bg);color:var(--bd-fg);border:1px solid var(--bd-line);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 2px 6px -2px rgba(30,10,60,.14);
+}
+.badge::before{
+  content:"";width:9px;height:9px;border-radius:50%;flex:none;
+  background:
+    radial-gradient(circle at 33% 28%,rgba(255,255,255,.92) 0%,rgba(255,255,255,.28) 20%,transparent 44%),
+    radial-gradient(circle at 35% 30%,var(--orb1) 0%,var(--orb2) 52%,var(--orb3) 100%);
+  box-shadow:inset 0 -1.5px 2px rgba(15,8,40,.30),0 1px 1.5px rgba(20,10,45,.16);
+}
+.st-sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.st-opt{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;
+  font:inherit;font-size:.76rem;font-weight:650;letter-spacing:-.01em;cursor:pointer;
+  background:rgba(255,255,255,.52);color:var(--ink2);border:1px solid rgba(60,20,120,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .18s var(--spring),box-shadow .2s ease;
+}
+.st-opt:active{transform:scale(.95)}
+.st-opt::before{
+  content:"";width:8px;height:8px;border-radius:50%;flex:none;opacity:.75;
+  background:
+    radial-gradient(circle at 33% 28%,rgba(255,255,255,.92) 0%,rgba(255,255,255,.28) 20%,transparent 44%),
+    radial-gradient(circle at 35% 30%,var(--orb1) 0%,var(--orb2) 52%,var(--orb3) 100%);
+  box-shadow:inset 0 -1.5px 2px rgba(15,8,40,.28),0 1px 1.5px rgba(20,10,45,.14);
+}
+.st-opt[aria-pressed=true]{
+  background:var(--bd-bg);color:var(--bd-fg);border-color:var(--bd-line);font-weight:750;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 2px 6px -2px rgba(30,10,60,.16);
+}
+.st-opt[aria-pressed=true]::before{opacity:1}
+.st-opt:focus-visible{outline:2px solid #7b3fc4;outline-offset:1px}
+.rem{--bd-bg:linear-gradient(160deg,rgba(236,243,255,.95),rgba(205,222,255,.88));--bd-line:rgba(68,110,232,.36);--bd-fg:#1a3485}
+.rem.due-now{--bd-bg:linear-gradient(160deg,rgba(255,235,237,.96),rgba(255,198,204,.90));--bd-line:rgba(218,48,68,.40);--bd-fg:#8a1020}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.85rem;color:var(--ink2)}
+.cm{margin-top:8px;font-size:.88rem;color:var(--ink2);overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts .btn{flex:1 1 40%}
+.btn{
+  flex:1;padding:11px;font:inherit;font-size:.9rem;font-weight:600;border-radius:15px;cursor:pointer;color:var(--ink);border:0;
+  background:linear-gradient(160deg,rgba(255,255,255,.80),rgba(255,255,255,.52));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 4px 10px -3px rgba(60,20,120,.20);
+  transition:transform .2s var(--spring),box-shadow .2s ease;
+}
+.btn:active{transform:scale(.96)}
+.btn.del{color:#b01a30}
+.empty{padding:28px;text-align:center;color:var(--ink2);border-radius:24px}
+
+/* ===== Модальные шторки и поля форм ===== */
+.ov{
+  position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;z-index:10;
+  padding:max(34px,calc(env(safe-area-inset-top) + 22px)) 0 0;
+  background:rgba(28,12,60,.36);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.ov.open{display:flex}
+.sheet{
+  width:100%;max-width:560px;max-height:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  padding:18px 18px max(22px,env(safe-area-inset-bottom));border-radius:32px 32px 0 0;
+  background:
+    radial-gradient(110% 42% at 14% 0%,rgba(255,244,214,.38),transparent 62%),
+    radial-gradient(90% 38% at 90% 6%,rgba(220,196,255,.36),transparent 60%),
+    linear-gradient(178deg,rgba(255,255,255,.88) 0%,rgba(248,243,255,.82) 55%,rgba(243,234,255,.85) 100%);
+  border-top:1px solid rgba(255,255,255,.86);
+  backdrop-filter:blur(34px) saturate(185%);-webkit-backdrop-filter:blur(34px) saturate(185%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.98),inset 0 0 0 .5px rgba(255,255,255,.65),0 -20px 60px -16px rgba(40,10,100,.36);
+}
+.ov.open .sheet{animation:sheetUp .4s var(--spring)}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:rgba(91,43,176,.22);margin:-4px auto 16px}
+.sheet h3{
+  margin:0 0 14px;font-size:1.42rem;font-weight:780;letter-spacing:-.035em;
+  background:linear-gradient(135deg,#281054 0%,#5b2bb0 75%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.dlg p{margin:0 0 4px;color:rgba(31,20,51,.8)}
+label{display:block;font-size:.78rem;font-weight:680;color:rgba(42,22,76,.72);margin:14px 0 5px;letter-spacing:0}
+input,select,textarea{
+  width:100%;padding:13px 14px;font:inherit;font-size:1rem;color:var(--ink);border:0;border-radius:15px;
+  background:rgba(255,255,255,.76);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.94),inset 0 1px 3px rgba(60,20,120,.11),0 2px 6px -2px rgba(70,28,140,.08);
+  transition:box-shadow .2s ease,background .2s ease;
+}
+input:focus,select:focus,textarea:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(123,63,196,.65),0 0 0 4px rgba(123,63,196,.16)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
+input::placeholder,textarea::placeholder{color:var(--ink3)}
+textarea{min-height:80px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.chk input{width:22px;height:22px;padding:0;accent-color:#4b2488;box-shadow:none}
+.exr{display:grid;grid-template-columns:105px 1fr 36px;gap:8px;margin-bottom:8px;align-items:center}
+.exr .rm{width:36px;height:36px;border-radius:50%;border:0;background:rgba(28,16,48,.08);color:#1f1433;font-size:1.2rem;line-height:1;cursor:pointer;transition:transform .2s var(--spring)}
+.plus{
+  display:block;width:46px;height:46px;margin:4px auto 0;border-radius:50%;border:0;color:var(--acc);font-size:1.7rem;line-height:1;cursor:pointer;
+  background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.45));
+  box-shadow:inset 0 1px 0 #fff,0 6px 14px -4px rgba(75,36,136,.35);transition:transform .25s var(--spring);
+}
+.plus:active,.exr .rm:active{transform:scale(.94)}
+.fa{display:flex;gap:10px;margin-top:20px}
+.fa .btn{padding:15px;border-radius:17px;font-weight:700}
+.fa .ok{color:#fff;border:0;background:linear-gradient(165deg,#8a52e0,#5b2bb0 60%,#451f90);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.40),0 12px 22px -8px rgba(75,36,136,.6)}
+.fa .ok.danger{background:linear-gradient(165deg,#e5586c,#b01a30 60%,#8c1226);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.40),0 12px 22px -8px rgba(176,26,48,.6)}
+.bk-info{margin:-4px 0 14px;font-size:.86rem;color:var(--ink2)}
+.bk-sec{
+  padding:14px;border-radius:20px;margin-bottom:12px;
+  background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 4px 14px -6px rgba(60,20,120,.14);
+}
+.bk-sec h4{margin:0 0 4px;font-size:.94rem;font-weight:720;color:var(--ink)}
+.bk-sec p{margin:0 0 12px;font-size:.8rem;color:var(--ink2);line-height:1.4}
+.bk-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bk-acts .btn{padding:12px 10px;border-radius:14px;font-size:.86rem;font-weight:680}
+.bk-acts .btn.ok{color:#fff;border:0;background:linear-gradient(165deg,#8a52e0,#5b2bb0 60%,#451f90);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.40),0 10px 18px -8px rgba(75,36,136,.52)}
+.bk-modes{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;margin-bottom:10px;
+  background:rgba(60,20,120,.06);box-shadow:inset 0 1px 2px rgba(60,20,120,.08);
+}
+.bk-mode{
+  padding:8px 6px;border:0;border-radius:11px;font:inherit;font-size:.78rem;font-weight:650;
+  color:var(--ink2);background:transparent;cursor:pointer;transition:background .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.bk-mode[aria-pressed=true]{background:#fff;color:#3a1580;font-weight:720;box-shadow:0 2px 8px -2px rgba(60,20,130,.22)}
+.bk-paste{margin-top:10px;min-height:74px;font-size:.82rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.bk-full{width:100%;margin-top:8px;padding:12px;border-radius:14px;font-weight:680}
+.bk-msg{
+  display:none;margin-top:10px;padding:10px 12px;border-radius:14px;font-size:.83rem;font-weight:650;line-height:1.35;
+}
+.bk-msg.show{display:block}
+.bk-msg.ok{background:rgba(22,163,74,.14);color:#0a5424;border:1px solid rgba(22,163,74,.28)}
+.bk-msg.err{background:rgba(218,48,68,.13);color:#8a1020;border:1px solid rgba(218,48,68,.28)}
+.f-bc{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:12px;font-size:.82rem}
+.f-crumb{border:0;background:rgba(255,255,255,.72);color:var(--acc);font:inherit;font-weight:680;padding:5px 10px;border-radius:10px;cursor:pointer}
+.f-crumb:last-child{background:#fff;color:var(--ink)}
+.f-bc-sep{color:var(--ink3);font-size:.8rem}
+.f-list{display:grid;gap:6px;max-height:42vh;overflow:auto;padding:2px}
+.f-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
+  padding:11px 13px;border-radius:14px;border:1px solid rgba(255,255,255,.85);
+  background:rgba(255,255,255,.68);color:var(--ink);font:inherit;font-size:.9rem;font-weight:620;cursor:pointer;
+  transition:transform .16s var(--spring),background .16s ease;
+}
+.f-item:active{transform:scale(.98);background:#fff}
+.f-item-l{display:flex;align-items:center;gap:9px;min-width:0}
+.f-item-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-new{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.f-new .btn{flex:none;padding:0 14px;border-radius:14px}
+.f-empty{padding:18px 12px;text-align:center;font-size:.85rem;color:var(--ink2);border-radius:14px;background:rgba(255,255,255,.45)}
+
+/* ===== Колёса времени ===== */
+.duration-select{display:none!important}
+.time-parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.time-wheel{
+  --vis:0;position:relative;height:64px;min-width:0;box-sizing:border-box;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:ns-resize;outline:none;z-index:0;transition:--vis .28s ease;
+}
+.time-wheel.is-active{--vis:1;z-index:4}
+.time-wheel::before{
+  content:"";position:absolute;left:0;right:0;top:50%;height:64px;transform:translateY(-50%);border-radius:19px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.90),rgba(255,255,255,.60));
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(60,20,120,.10),0 8px 16px -10px rgba(60,20,120,.30);
+  transition:height .38s var(--spring),box-shadow .3s ease,background .3s ease;
+}
+.time-wheel.is-active::before{
+  height:132px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(246,240,255,.92));
+  box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 .5px rgba(91,43,176,.14),0 24px 46px -14px rgba(50,15,110,.46),0 4px 12px rgba(50,15,110,.10);
+}
+.time-wheel::after{
+  content:"";position:absolute;left:7px;right:7px;top:50%;height:38px;transform:translateY(-50%);border-radius:14px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(123,63,196,.17),rgba(91,43,176,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+  opacity:0;transition:opacity .25s ease;
+}
+.time-wheel.is-active::after{opacity:1}
+.time-wheel:focus-visible::before{box-shadow:inset 0 1px 0 #fff,0 0 0 3px rgba(123,63,196,.40),0 8px 16px -10px rgba(60,20,120,.30)}
+.wheel-val{
+  position:absolute;left:0;right:0;top:50%;height:28px;z-index:1;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;white-space:nowrap;font-size:1.06rem;font-weight:700;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;color:var(--ink);will-change:transform,opacity;
+  transform:translate3d(0,-50%,0);opacity:calc(var(--o,1)*var(--v,1));
+}
+.wheel-val[data-k="0"]{--v:1}
+.wheel-val:not([data-k="0"]){--v:var(--vis)}
+
+@media(min-width:640px){.ov{align-items:center;padding:20px 16px}.sheet{max-height:90vh;border-radius:32px}.sheet::before{display:none}}
+@media(prefers-reduced-motion:reduce){
+  body,body::before{animation:none}
+  .ov.open .sheet,.dd.open .dd-list,.cal.open{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Моя фотостудия</h1>
+    <div class="menu-wrap" id="menuWrap">
+      <button class="glass bk-btn" id="bkBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Резервная копия и Google Диск" title="Резервная копия и Google Диск">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A5.5 5.5 0 0 0 7.7 8.4 4 4 0 0 0 6.5 19Z"/>
+          <path d="M12 11v5m0 0-2-2m2 2 2-2"/>
+        </svg>
+      </button>
+      <div class="top-menu" id="topMenu" role="dialog" aria-label="Резервная копия и Google Диск">
+        <div class="tm-hd">
+          <div class="tm-title">Google Диск</div>
+          <span class="tm-badge off" id="gd-badge">Не подключён</span>
+        </div>
+        <div id="gd-checking" class="tm-note hide">Восстановление подключения…</div>
+        <div id="gd-signed-out">
+          <div id="gd-resume-box" class="hide">
+            <div class="tm-user">
+              <span id="gd-resume-user"></span>
+              <button type="button" class="tm-link" id="gd-resume-out">Выйти</button>
+            </div>
+            <p class="tm-note">Браузер сбросил временный ключ доступа после обновления страницы. Нажмите кнопку ниже, чтобы продолжить работу с папкой «<span id="gd-resume-path">Мой диск</span>».</p>
+            <button type="button" class="btn tm-resume" id="gd-resume">Восстановить подключение</button>
+          </div>
+          <div id="gd-fresh-box">
+            <p class="tm-note">Подключите Google Диск, чтобы выбрать папку, сохранять копию с перезаписью файла и загружать её обратно.</p>
+          </div>
+          <p class="tm-warn hide" id="gd-file-warn">При открытии как локальный файл вход в Google недоступен — откройте страницу по веб-ссылке или используйте локальную копию ниже.</p>
+          <button type="button" class="gsi-material-button" id="gd-signin">
+            <div class="gsi-material-button-state"></div>
+            <div class="gsi-material-button-content-wrapper">
+              <div class="gsi-material-button-icon">
+                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display:block">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                  <path fill="none" d="M0 0h48v48H0z"></path>
+                </svg>
+              </div>
+              <span class="gsi-material-button-contents">Sign in with Google</span>
+            </div>
+          </button>
+        </div>
+        <div id="gd-signed-in" class="hide">
+          <div class="tm-user">
+            <span id="gd-user"></span>
+            <button type="button" class="tm-link" id="gd-out">Выйти</button>
+          </div>
+          <div class="tm-path">
+            <div class="tm-path-l">Папка сохранения</div>
+            <div class="tm-path-v" id="gd-path">Мой диск</div>
+            <div class="tm-path-f">Файл: photostudio-backup.json</div>
+            <button type="button" class="btn tm-pick" id="gd-pick">Выбрать папку на Диске</button>
+          </div>
+          <div class="tm-acts">
+            <button type="button" class="btn ok" id="gd-export">Экспорт</button>
+            <button type="button" class="btn" id="gd-import">Импорт</button>
+          </div>
+          <button type="button" class="btn tm-regrant hide" id="gd-regrant">Выдать полный доступ к Диску</button>
+        </div>
+        <div class="tm-msg" id="gd-msg" role="status" aria-live="polite"></div>
+        <div class="tm-sep"></div>
+        <button type="button" class="btn tm-local" id="openLocalBk">Локальный файл / текст</button>
+      </div>
+    </div>
+  </header>
+
+  <button class="due" id="due" type="button"></button>
+
+  <section aria-label="Период статистики">
+    <div class="dd" id="dd">
+      <button class="glass dd-btn" type="button" id="ddBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Период статистики">
+        <span id="ddLabel">Текущий месяц</span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="dd-list" id="ddList" role="listbox" aria-label="Период статистики">
+        <button class="dd-opt" type="button" role="option" data-k="month">Текущий месяц</button>
+        <button class="dd-opt" type="button" role="option" data-k="7">Последние 7 дней</button>
+        <button class="dd-opt" type="button" role="option" data-k="30">Последние 30 дней</button>
+        <button class="dd-opt" type="button" role="option" data-k="90">Последние 90 дней</button>
+        <button class="dd-opt" type="button" role="option" data-k="year">Текущий год</button>
+        <button class="dd-opt" type="button" role="option" data-k="custom">Произвольный период</button>
+      </div>
+    </div>
+
+    <div class="custom" id="custom">
+      <button class="glass rng-btn" id="rngBtn" type="button" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.5" y="5" width="17" height="15" rx="3.5"/>
+          <path d="M3.5 10h17M8 3v4M16 3v4"/>
+        </svg>
+        <span id="rngTxt">Выберите даты</span>
+      </button>
+      <div class="cal" id="cal" role="dialog" aria-label="Выбор периода"></div>
+      <input id="p-from" type="date" hidden>
+      <input id="p-to" type="date" hidden>
+    </div>
+
+    <p class="range" id="range"></p>
+  </section>
+
+  <section id="stats"></section>
+
+  <div class="glass tabs" id="tabs" role="tablist">
+    <button class="tab" type="button" role="tab" data-t="s">Съёмки</button>
+    <button class="tab" type="button" role="tab" data-t="l">Лиды</button>
+  </div>
+
+  <button class="add" id="addBtn" type="button">Добавить фотосессию</button>
+  <div class="st-tabs" id="stTabs" role="tablist" aria-label="Фильтр по статусу"></div>
+  <div id="spc" aria-hidden="true"></div>
+  <section class="list" id="list"></section>
+</div>
+
+<!-- Шторка фотосессии -->
+<div class="ov" id="ov" aria-hidden="true">
+  <form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="ft">
+    <h3 id="ft">Новая фотосессия</h3>
+    <label for="f-name">Клиент</label>
+    <input id="f-name" required maxlength="80" autocomplete="off">
+    <label for="f-soc">Соцсеть / ссылка или ник</label>
+    <div class="soc-edit">
+      <div class="soc-nets" id="f-soc-nets" role="group" aria-label="Соцсеть клиента"></div>
+      <input id="f-soc" maxlength="160" autocomplete="off" placeholder="@username или t.me/...">
+    </div>
+    <label for="f-phone">Телефон</label>
+    <input id="f-phone" type="tel" maxlength="12" inputmode="numeric" autocomplete="tel" placeholder="+7">
+    <div class="date-wrap">
+      <div class="date-labels">
+        <label for="f-date-btn">Дата съёмки</label>
+        <label for="f-time">Время</label>
+      </div>
+      <div class="date-field">
+        <button class="date-btn" id="f-date-btn" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15" rx="3.5"/>
+            <path d="M3.5 10h17M8 3v4M16 3v4"/>
+          </svg>
+          <span id="f-date-txt"></span>
+        </button>
+        <input id="f-time" type="time" class="time-inp" aria-label="Время съёмки">
+      </div>
+      <div class="cal" id="f-cal" role="dialog" aria-label="Выбор даты съёмки"></div>
+      <input id="f-date" type="hidden">
+    </div>
+    <label for="f-type">Тип съёмки</label>
+    <select id="f-type"></select>
+    <label for="f-place">Место съёмки</label>
+    <input id="f-place" maxlength="120" autocomplete="off">
+    <div class="row">
+      <div>
+        <label for="f-dur">Время съёмки</label>
+        <select id="f-dur" class="duration-select" required aria-hidden="true" tabindex="-1"></select>
+        <div class="time-parts">
+          <div class="time-wheel" id="wheel-dur-h" role="slider" tabindex="0" aria-label="Часы съёмки"></div>
+          <div class="time-wheel" id="wheel-dur-m" role="slider" tabindex="0" aria-label="Минуты съёмки"></div>
+        </div>
+      </div>
+      <div>
+        <label for="f-trav">Время на дорогу</label>
+        <select id="f-trav" class="duration-select" required aria-hidden="true" tabindex="-1"></select>
+        <div class="time-parts">
+          <div class="time-wheel" id="wheel-trav-h" role="slider" tabindex="0" aria-label="Часы на дорогу"></div>
+          <div class="time-wheel" id="wheel-trav-m" role="slider" tabindex="0" aria-label="Минуты на дорогу"></div>
+        </div>
+      </div>
+    </div>
+    <label for="f-price">Стоимость, ₽</label>
+    <input id="f-price" type="number" min="0" step="1" inputmode="numeric" required>
+    <label class="chk"><input type="checkbox" id="f-pp"> Предоплата</label>
+    <input id="f-ppamt" class="hide" type="number" min="0" step="1" inputmode="numeric" placeholder="Сумма, ₽" aria-label="Сумма предоплаты">
+    <label>Дополнительные расходы, ₽</label>
+    <div id="exps"></div>
+    <button class="plus" type="button" id="addExp" aria-label="Добавить расход">+</button>
+    <label for="f-status">Статус заказа</label>
+    <select id="f-status"></select>
+    <label for="f-com">Комментарий</label>
+    <textarea id="f-com" maxlength="500"></textarea>
+    <div class="fa">
+      <button class="btn" type="button" id="cancel">Отмена</button>
+      <button class="btn ok" type="submit">Сохранить</button>
+    </div>
+  </form>
+</div>
+
+<!-- Диалог подтверждения удаления -->
+<div class="ov" id="dov" aria-hidden="true">
+  <div class="sheet dlg" role="alertdialog" aria-modal="true" aria-labelledby="dt">
+    <h3 id="dt">Удалить фотосессию?</h3>
+    <p id="dtext"></p>
+    <div class="fa">
+      <button class="btn" type="button" id="dcancel">Отмена</button>
+      <button class="btn ok danger" type="button" id="dok">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Шторка лида -->
+<div class="ov" id="lov" aria-hidden="true">
+  <form class="sheet" id="lform" role="dialog" aria-modal="true" aria-labelledby="lt">
+    <h3 id="lt">Новый лид</h3>
+    <label for="l-name">Клиент</label>
+    <input id="l-name" required maxlength="80" autocomplete="off">
+    <label for="l-soc">Соцсеть / ссылка или ник</label>
+    <div class="soc-edit">
+      <div class="soc-nets" id="l-soc-nets" role="group" aria-label="Соцсеть лида"></div>
+      <input id="l-soc" maxlength="160" autocomplete="off" placeholder="@username или t.me/...">
+    </div>
+    <label for="l-phone">Телефон</label>
+    <input id="l-phone" type="tel" maxlength="12" inputmode="numeric" autocomplete="tel" placeholder="+7">
+    <div class="row">
+      <div><label for="l-type">Тип съёмки</label><select id="l-type"></select></div>
+      <div><label for="l-price">Названная цена, ₽</label><input id="l-price" type="number" min="0" step="1" inputmode="numeric"></div>
+    </div>
+    <label for="l-remind-btn">Напомнить написать</label>
+    <div class="date-wrap">
+      <div class="date-field">
+        <button class="date-btn is-empty" id="l-remind-btn" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15" rx="3.5"/>
+            <path d="M3.5 10h17M8 3v4M16 3v4"/>
+          </svg>
+          <span id="l-remind-txt">Не выбрано</span>
+        </button>
+        <button class="date-clr hide" id="l-remind-clr" type="button" aria-label="Очистить дату">×</button>
+      </div>
+      <div class="cal" id="l-cal" role="dialog" aria-label="Выбор даты напоминания"></div>
+      <input id="l-remind" type="hidden">
+    </div>
+    <label for="l-note">Заметка</label>
+    <textarea id="l-note" maxlength="500"></textarea>
+    <div class="fa">
+      <button class="btn" type="button" id="lcancel">Отмена</button>
+      <button class="btn ok" type="submit">Сохранить</button>
+    </div>
+  </form>
+</div>
+
+<!-- Шторка резервной копии -->
+<div class="ov" id="bov" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bt">
+    <h3 id="bt">Резервная копия</h3>
+    <p class="bk-info" id="bk-info"></p>
+
+    <div class="bk-sec">
+      <h4>Сохранить копию</h4>
+      <p>Скачайте файл в «Файлы» / iCloud или скопируйте текст копии, чтобы сохранить его в заметки или Telegram.</p>
+      <div class="bk-acts">
+        <button class="btn ok" type="button" id="bk-dl">Скачать файл</button>
+        <button class="btn" type="button" id="bk-copy">Скопировать текст</button>
+      </div>
+    </div>
+
+    <div class="bk-sec">
+      <h4>Восстановить из копии</h4>
+      <p>Выберите режим и загрузите сохранённый файл <code>.json</code> или вставьте скопированный текст.</p>
+      <div class="bk-modes" id="bk-modes" role="group" aria-label="Режим восстановления">
+        <button class="bk-mode" type="button" data-mode="merge" aria-pressed="true">Добавить к текущим</button>
+        <button class="bk-mode" type="button" data-mode="replace" aria-pressed="false">Заменить всё</button>
+      </div>
+      <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
+      <button class="btn bk-full" type="button" id="bk-file-btn">Выбрать файл (.json)</button>
+      <textarea class="bk-paste" id="bk-paste" placeholder="Или вставьте сюда скопированный текст копии..."></textarea>
+      <button class="btn bk-full" type="button" id="bk-apply">Восстановить из текста</button>
+    </div>
+
+    <div class="bk-msg" id="bk-msg" role="status" aria-live="polite"></div>
+
+    <div class="fa">
+      <button class="btn" type="button" id="bclose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Шторка выбора папки Google Диска -->
+<div class="ov" id="fov" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ft-dir">
+    <h3 id="ft-dir">Папка на Google Диске</h3>
+    <div class="f-bc" id="f-bc"></div>
+    <div class="f-list" id="f-list"></div>
+    <div class="f-new">
+      <input id="f-new-name" maxlength="80" placeholder="Название новой папки" autocomplete="off">
+      <button class="btn" type="button" id="f-new-btn">Создать</button>
+    </div>
+    <div class="bk-msg" id="f-msg" role="status" aria-live="polite"></div>
+    <div class="fa">
+      <button class="btn" type="button" id="fcancel">Отмена</button>
+      <button class="btn ok" type="button" id="fchoose">Выбрать эту папку</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ===== Константы и состояние ===== */
+  const KEY = 'photostudio.v1';
+  const LKEY = 'photostudio.leads.v1';
+  const PKEY = 'photostudio.period';
+  const GDKEY = 'photostudio.gdrive';
+  const GD_FILE_NAME = 'photostudio-backup.json';
+  const REQUIRED_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
+  const SCOPES = [
+    'https://www.googleapis.com/auth/drive',
+    'https://www.googleapis.com/auth/drive.file',
+    'https://www.googleapis.com/auth/drive.metadata',
+    'https://www.googleapis.com/auth/drive.metadata.readonly',
+    'https://www.googleapis.com/auth/drive.readonly',
+    'https://www.googleapis.com/auth/drive.appdata'
+  ];
+  const FIREBASE_CONFIG = {
+    projectId: 'gen-lang-client-0684856477',
+    appId: '1:62113309831:web:852dbe1d01433772c28422',
+    apiKey: 'AIzaSyDFhG1jHoKGmqS4-tjD8UDS8jDjBKGkq-g',
+    authDomain: 'gen-lang-client-0684856477.firebaseapp.com',
+    storageBucket: 'gen-lang-client-0684856477.firebasestorage.app',
+    messagingSenderId: '62113309831',
+    oAuthClientId: '62113309831-l2jfkgv9liemaq9bb745vaqelj6o7fs2.apps.googleusercontent.com'
+  };
+  const STATUSES = ['Запланировано', 'Отснято', 'Оплачено'];
+  const SHORT_MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const TYPES = ['Портрет', 'Семейная', 'Парная', 'Другая'];
+  const PERIOD_NAMES = {
+    month: 'Текущий месяц',
+    '7': 'Последние 7 дней',
+    '30': 'Последние 30 дней',
+    '90': 'Последние 90 дней',
+    year: 'Текущий год',
+    custom: 'Произвольный период'
+  };
+  const SOCIALS = {
+    tg: {
+      name: 'Telegram',
+      ph: '@username или t.me/...',
+      svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#229ED9"/><path fill="#fff" d="M17.3 7.5 15.2 17c-.2.7-.6.9-1.2.6l-3.3-2.4-1.6 1.5c-.2.2-.3.3-.7.3l.2-3.4 6.2-5.6c.3-.2-.1-.4-.4-.1L7 12.7l-3.3-1c-.7-.2-.7-.7.2-1l12.8-4.9c.6-.2 1.1.2.6 1.7z"/></svg>'
+    },
+    ig: {
+      name: 'Instagram',
+      ph: '@username или instagram.com/...',
+      svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#E1306C"/><rect x="5.5" y="5.5" width="13" height="13" rx="3.8" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.2" cy="7.8" r="1.1" fill="#fff"/></svg>'
+    },
+    vk: {
+      name: 'VK',
+      ph: 'vk.com/id... или ник',
+      svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#07F"/><path fill="#fff" d="M12.7 16.5c-4.7 0-7.4-3.2-7.5-8.6h2.4c.1 4 1.8 5.6 3.2 6V7.9h2.2v3.4c1.4-.1 2.8-1.7 3.3-3.4h2.2c-.4 2.1-2 3.7-3.1 4.3 1.1.5 2.9 1.9 3.6 4.3h-2.5c-.5-1.7-1.8-3-3.6-3.1v3.1h-.2z"/></svg>'
+    },
+    max: {
+      name: 'MAX',
+      ph: 'max.ru/... или ник',
+      svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#5B4BFF"/><path fill="#fff" d="M12 5.2c-4 0-7 2.9-7 6.6 0 1.9.8 3.6 2.1 4.8-.1 1-.5 1.9-1.1 2.6 1.3-.1 2.5-.6 3.4-1.3.8.3 1.7.4 2.6.4 4 0 7-2.9 7-6.5s-3-6.6-7-6.6zm3.2 9.2h-1.6v-3.5l-1.6 2.2-1.6-2.2v3.5H8.8V9.2h1.6l1.6 2.3 1.6-2.3h1.6v5.2z"/></svg>'
+    },
+    threads: {
+      name: 'Threads',
+      ph: '@username или threads.net/...',
+      svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#111"/><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M14.8 11.7a2.8 2.8 0 1 0-.7 2c-.1 1.4.8 2 1.8 1.6 1.2-.5 1.8-1.9 1.6-3.7-.3-3.1-2.5-5.1-5.5-5.1a5.5 5.5 0 1 0 3.7 9.6"/></svg>'
+    },
+    other: {
+      name: 'Другое',
+      ph: 'Ссылка https://... или источник (Авито, знакомые)',
+      svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6b38c9"/><path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M10 14a3.4 3.4 0 0 0 4.8 0l2.1-2.1a3.4 3.4 0 0 0-4.8-4.8L11 8.2m3 1.8a3.4 3.4 0 0 0-4.8 0l-2.1 2.1a3.4 3.4 0 0 0 4.8 4.8l1.1-1.1"/></svg>'
+    }
+  };
+  const WEEK_DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  const WH = 28;
+  const WVMIN = 0.28;
+  const MIN_SCROLL_PX = 64;
+  const COLLAPSE_DUR = 260;
+
+  const $ = id => document.getElementById(id);
+  const el = {
+    due: $('due'), dd: $('dd'), ddBtn: $('ddBtn'), ddLabel: $('ddLabel'), ddList: $('ddList'),
+    custom: $('custom'), rngBtn: $('rngBtn'), rngTxt: $('rngTxt'), cal: $('cal'),
+    pFrom: $('p-from'), pTo: $('p-to'), range: $('range'), stats: $('stats'),
+    tabs: $('tabs'), addBtn: $('addBtn'), stTabs: $('stTabs'), spc: $('spc'), list: $('list'),
+    ov: $('ov'), form: $('form'), ft: $('ft'),
+    fName: $('f-name'), fSocNets: $('f-soc-nets'), fSoc: $('f-soc'), fPhone: $('f-phone'),
+    fDate: $('f-date'), fDateBtn: $('f-date-btn'), fDateTxt: $('f-date-txt'), fTime: $('f-time'), fCal: $('f-cal'),
+    fType: $('f-type'), fPlace: $('f-place'), fDur: $('f-dur'), fTrav: $('f-trav'), fPrice: $('f-price'),
+    fPp: $('f-pp'), fPpAmt: $('f-ppamt'), exps: $('exps'), addExp: $('addExp'),
+    fStatus: $('f-status'), fCom: $('f-com'), cancel: $('cancel'),
+    dov: $('dov'), dt: $('dt'), dtext: $('dtext'), dcancel: $('dcancel'), dok: $('dok'),
+    lov: $('lov'), lform: $('lform'), lt: $('lt'),
+    lName: $('l-name'), lSocNets: $('l-soc-nets'), lSoc: $('l-soc'), lPhone: $('l-phone'), lType: $('l-type'),
+    lPrice: $('l-price'), lRemind: $('l-remind'), lRemindBtn: $('l-remind-btn'),
+    lRemindTxt: $('l-remind-txt'), lRemindClr: $('l-remind-clr'), lCal: $('l-cal'),
+    lNote: $('l-note'), lcancel: $('lcancel'),
+    bkBtn: $('bkBtn'), menuWrap: $('menuWrap'), topMenu: $('topMenu'), openLocalBk: $('openLocalBk'),
+    gdBadge: $('gd-badge'), gdChecking: $('gd-checking'), gdSignedOut: $('gd-signed-out'),
+    gdResumeBox: $('gd-resume-box'), gdResumeUser: $('gd-resume-user'), gdResumeOut: $('gd-resume-out'),
+    gdResumePath: $('gd-resume-path'), gdResume: $('gd-resume'), gdFreshBox: $('gd-fresh-box'),
+    gdFileWarn: $('gd-file-warn'), gdSignin: $('gd-signin'), gdSignedIn: $('gd-signed-in'),
+    gdUser: $('gd-user'), gdOut: $('gd-out'), gdPath: $('gd-path'), gdPick: $('gd-pick'),
+    gdExport: $('gd-export'), gdImport: $('gd-import'), gdRegrant: $('gd-regrant'), gdMsg: $('gd-msg'),
+    fov: $('fov'), fBc: $('f-bc'), fList: $('f-list'), fNewName: $('f-new-name'), fNewBtn: $('f-new-btn'),
+    fMsg: $('f-msg'), fcancel: $('fcancel'), fchoose: $('fchoose'),
+    bov: $('bov'), bkInfo: $('bk-info'), bkDl: $('bk-dl'), bkCopy: $('bk-copy'),
+    bkModes: $('bk-modes'), bkFile: $('bk-file'), bkFileBtn: $('bk-file-btn'),
+    bkPaste: $('bk-paste'), bkApply: $('bk-apply'), bkMsg: $('bk-msg'), bclose: $('bclose')
+  };
+
+  /* ===== Хранилище и форматирование ===== */
+  const numFmt = new Intl.NumberFormat('ru-RU');
+  const escMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const pad = n => String(n).padStart(2, '0');
+  const ds = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const dayOffset = n => { const d = new Date(); d.setDate(d.getDate() + n); return ds(d); };
+  const parseDate = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  const esc = s => String(s).replace(/[&<>"']/g, c => escMap[c]);
+  const money = n => `${numFmt.format(Math.round(n))} ₽`;
+  const hrs = n => `${(Math.round(n * 100) / 100).toString().replace('.', ',')} ч`;
+
+  const readStore = (k, check, fallback) => {
+    try {
+      const r = localStorage.getItem(k);
+      if (r) { const v = JSON.parse(r); if (check(v)) return v; }
+    } catch {}
+    return typeof fallback === 'function' ? fallback() : fallback;
+  };
+  const writeStore = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  const normStatus = s => {
+    const n = Number(s);
+    if (n >= 4) return 2;
+    if (n === 2 || n === 3) return 1;
+    return n === 1 ? 1 : 0;
+  };
+
+  let items = readStore(KEY, Array.isArray, () => []);
+  {
+    const before = items.length;
+    let changed = false;
+    items = items
+      .filter(i => i && !/^d\d+$/.test(String(i.id || '')))
+      .map(i => {
+        let next = i;
+        const st = Number(next.status) > 2 ? normStatus(next.status) : Number(next.status) || 0;
+        if (st !== Number(next.status)) { next = { ...next, status: st }; changed = true; }
+        if (next.socialNet === 'wa' || next.socialNet === 'web') {
+          next = { ...next, socialNet: 'other' };
+          changed = true;
+        }
+        if (st >= 1 && (!next.prepaid || (+next.prepay || 0) < (+next.price || 0))) {
+          next = { ...next, prepaid: true, prepay: +next.price || 0 };
+          changed = true;
+        }
+        return next;
+      });
+    if (changed || items.length !== before) writeStore(KEY, items);
+  }
+  let leads = readStore(LKEY, Array.isArray, () => []);
+  let period = readStore(PKEY, p => p && p.k in PERIOD_NAMES, () => ({ k: 'month' }));
+
+  let tab = 's';
+  let statusFilter = 'all';
+  let editId = null;
+  let delId = null;
+  let delKind = 's';
+  let leadEditId = null;
+  let leadFrom = null;
+  const openIds = {};
+  const openState = {};
+
+  const fdate = s => s.split('-').length < 3 ? s : parseDate(s).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.$/, '');
+  const fCalShort = s => {
+    if (!s) return '';
+    const d = parseDate(s);
+    return `${d.getDate()} ${SHORT_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  };
+  const fRange = (a, b) => (a === b ? fdate(a) : `${fdate(a)} — ${fdate(b)}`);
+
+  /* ===== Расчёты и период ===== */
+  const hoursOf = i => (+i.dur || 0) + (+i.trav || 0);
+  const netOf = i => (+i.price || 0) - (+i.exp || 0);
+  // Оплата производится сразу после съёмки (статусы "Отснято" и "Оплачено"), до отправки фотографий.
+  const recvOf = i => (Number(i.status) >= 1 ? (+i.price || 0) : (i.prepaid ? (+i.prepay || 0) : 0));
+  const restOf = i => Math.max(0, (+i.price || 0) - recvOf(i));
+
+  const getRange = () => {
+    const t = new Date(), y = t.getFullYear(), m = t.getMonth();
+    switch (period.k) {
+      case '7': return [ds(new Date(y, m, t.getDate() - 6)), ds(t)];
+      case '30': return [ds(new Date(y, m, t.getDate() - 29)), ds(t)];
+      case '90': return [ds(new Date(y, m, t.getDate() - 89)), ds(t)];
+      case 'year': return [`${y}-01-01`, `${y}-12-31`];
+      case 'custom': {
+        const a = period.from || dayOffset(-29), b = period.to || dayOffset(0);
+        return a <= b ? [a, b] : [b, a];
+      }
+      default: return [ds(new Date(y, m, 1)), ds(new Date(y, m + 1, 0))];
+    }
+  };
+
+  const updateRngTxt = () => {
+    if (period.from && period.to) {
+      const [a, b] = period.from <= period.to ? [period.from, period.to] : [period.to, period.from];
+      el.rngTxt.textContent = `${fCalShort(a)} — ${fCalShort(b)}`;
+    } else {
+      el.rngTxt.textContent = 'Выберите даты';
+    }
+  };
+
+  const syncPeriodUI = () => {
+    el.ddLabel.textContent = PERIOD_NAMES[period.k] || PERIOD_NAMES.month;
+    el.ddList.querySelectorAll('.dd-opt').forEach(c => c.setAttribute('aria-selected', String(c.dataset.k === period.k)));
+    el.custom.classList.toggle('show', period.k === 'custom');
+    if (period.k === 'custom') {
+      el.pFrom.value = period.from || '';
+      el.pTo.value = period.to || '';
+    }
+    updateRngTxt();
+  };
+
+  const setDD = open => {
+    el.dd.classList.toggle('open', open);
+    el.ddBtn.setAttribute('aria-expanded', String(open));
+  };
+
+  /* ===== Рендер статистики, списков и баннера ===== */
+  const statLine = (rev, exp) => `${money(rev)} выручка · ${money(exp)} расходы`;
+  const miniCard = (l, v) => `<div class="glass stat"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+
+  const renderStats = () => {
+    const [from, to] = getRange();
+    let aRev = 0, aExp = 0, aHrs = 0, eRev = 0, eExp = 0, cnt = 0;
+    for (const i of items) {
+      const st = Number(i.status);
+      eRev += restOf(i);
+      if (st === 0) eExp += +i.exp || 0;
+      if (i.date < from || i.date > to) continue;
+      cnt++;
+      aRev += recvOf(i);
+      if (st >= 1) {
+        aExp += +i.exp || 0;
+        aHrs += hoursOf(i);
+      }
+    }
+    const aNet = aRev - aExp, eNet = eRev - eExp, avg = aHrs > 0 ? aNet / aHrs : 0;
+    el.range.textContent = period.k === 'custom' ? '' : fRange(from, to);
+    el.stats.innerHTML =
+      `<div class="glass inc"><div class="t">Доход</div><div class="big">${money(aNet)}</div><div class="sm">${statLine(aRev, aExp)}</div>` +
+      `<div class="plan"><div class="t">Ожидаемый доход</div><div class="mid">${money(eNet)}</div><div class="sm">${statLine(eRev, eExp)}</div></div></div>` +
+      `<div class="mini">${miniCard('Фотосессий', String(cnt))}${miniCard('Часов', hrs(aHrs))}${miniCard('За час', money(avg))}</div>`;
+  };
+
+  const tel = p => `<a href="tel:${String(p).replace(/[^\d+]/g, '')}">${esc(p)}</a>`;
+
+  const detectSocialNet = raw => {
+    const s = String(raw || '').trim().toLowerCase();
+    if (!s) return null;
+    if (/(^|\/\/|\.)(t\.me|telegram\.me)\//.test(s) || s.startsWith('tg:')) return 'tg';
+    if (/(^|\/\/|\.)(instagram\.com|instagr\.am)\//.test(s) || s.startsWith('ig:')) return 'ig';
+    if (/(^|\/\/|\.)(vk\.com|vk\.me)\//.test(s) || s.startsWith('vk:')) return 'vk';
+    if (/(^|\/\/|\.)max\.ru\//.test(s) || s.startsWith('max:')) return 'max';
+    if (/(^|\/\/|\.)(threads\.net|threads\.com)\//.test(s) || s.startsWith('threads:')) return 'threads';
+    if (/^https?:\/\//.test(s) || s.startsWith('other:')) return 'other';
+    return null;
+  };
+
+  const buildSocial = (raw, netHint) => {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    const hint = netHint === 'web' || netHint === 'wa' ? 'other' : (netHint in SOCIALS ? netHint : 'tg');
+    const net = detectSocialNet(s) || hint;
+    let href = '', label = s;
+    const noPrefix = s.replace(/^(tg|ig|vk|max|threads|other|wa):/i, '').trim();
+    if (!noPrefix) return null;
+    if (/^https?:\/\//i.test(noPrefix)) {
+      href = noPrefix;
+      label = noPrefix.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
+    } else if (/^(t\.me|telegram\.me|instagram\.com|instagr\.am|vk\.com|vk\.me|max\.ru|threads\.net|threads\.com|wa\.me|api\.whatsapp\.com)\//i.test(noPrefix)) {
+      href = `https://${noPrefix}`;
+      label = noPrefix.replace(/\/+$/, '');
+    } else if (net === 'other') {
+      if (/^[\w-]+(\.[\w-]+)+(\/.*)?$/i.test(noPrefix)) {
+        href = `https://${noPrefix}`;
+        label = noPrefix.replace(/\/+$/, '');
+      } else {
+        href = '';
+        label = noPrefix;
+      }
+    } else {
+      const handle = noPrefix.replace(/^@+/, '').replace(/\/+$/, '');
+      if (!handle) return null;
+      if (net === 'tg') { href = `https://t.me/${encodeURIComponent(handle)}`; label = `@${handle}`; }
+      else if (net === 'ig') { href = `https://instagram.com/${encodeURIComponent(handle)}`; label = `@${handle}`; }
+      else if (net === 'vk') { href = `https://vk.com/${encodeURIComponent(handle)}`; label = `vk.com/${handle}`; }
+      else if (net === 'max') { href = `https://max.ru/${encodeURIComponent(handle)}`; label = `max.ru/${handle}`; }
+      else { href = `https://www.threads.net/@${encodeURIComponent(handle)}`; label = `@${handle}`; }
+    }
+    if (href && !/^https?:\/\//i.test(href)) href = '';
+    return { net, href, label, name: SOCIALS[net].name };
+  };
+
+  const socialLinkHtml = i => {
+    const soc = buildSocial(i.social, i.socialNet);
+    if (!soc) return '';
+    if (!soc.href) {
+      return `<span class="soc-link soc-static" aria-label="${esc(soc.name)}: ${esc(soc.label)}">${SOCIALS[soc.net].svg}<span>${esc(soc.label)}</span></span>`;
+    }
+    return `<a class="soc-link" href="${esc(soc.href)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ${esc(soc.name)}: ${esc(soc.label)}">${SOCIALS[soc.net].svg}<span>${esc(soc.label)}</span><span class="soc-go" aria-hidden="true">↗</span></a>`;
+  };
+
+  const infoLine = i => {
+    const a = [];
+    if (i.type) a.push(esc(i.type));
+    if (i.place) a.push(esc(i.place));
+    if (i.phone) a.push(tel(i.phone));
+    return a.length ? `<div class="info">${a.join(' · ')}</div>` : '';
+  };
+
+  const exList = i => (Array.isArray(i.exps) && i.exps.length)
+    ? `<div class="cm">${i.exps.map(e => `${esc(e.note || 'без названия')} ${money(e.amount)}`).join(', ')}</div>`
+    : '';
+
+  const renderLeads = () => {
+    const today = dayOffset(0);
+    const sorted = leads.slice().sort((a, b) => {
+      if (a.remind && b.remind) return a.remind < b.remind ? -1 : a.remind > b.remind ? 1 : 0;
+      if (a.remind) return -1;
+      if (b.remind) return 1;
+      return (b.created || 0) - (a.created || 0);
+    });
+    if (!sorted.length) { el.list.innerHTML = '<div class="glass empty">Пока пусто</div>'; return; }
+    el.list.innerHTML = sorted.map(l => {
+      const id = esc(l.id);
+      const info = [];
+      if (l.type) info.push(esc(l.type));
+      if (l.phone) info.push(tel(l.phone));
+      return `<article class="glass item"><div class="top"><div><div class="name">${esc(l.name)}</div>` +
+        `${info.length ? `<div class="date">${info.join(' · ')}</div>` : ''}</div>` +
+        `${+l.price > 0 ? `<div class="price">Названная цена: ${money(l.price)}</div>` : ''}</div>` +
+        `${socialLinkHtml(l)}` +
+        `${l.remind ? `<span class="rem${l.remind <= today ? ' due-now' : ''}">написать ${esc(fdate(l.remind))}</span>` : ''}` +
+        `${l.note ? `<div class="cm">${esc(l.note)}</div>` : ''}` +
+        `<div class="acts">${l.remind ? `<button class="btn" type="button" data-a="ldone" data-id="${id}">Написано</button>` : ''}` +
+        `<button class="btn" type="button" data-a="lshoot" data-id="${id}">В съёмку</button>` +
+        `<button class="btn" type="button" data-a="ledit" data-id="${id}">Изменить</button>` +
+        `<button class="btn del" type="button" data-a="ldel" data-id="${id}">Удалить</button></div></article>`;
+    }).join('');
+  };
+
+  const renderStatusTabs = () => {
+    el.stTabs.classList.toggle('hide', tab !== 's');
+    if (tab !== 's') return;
+    const counts = STATUSES.map(() => 0);
+    for (const i of items) {
+      const k = Number(i.status);
+      if (k >= 0 && k < STATUSES.length) counts[k]++;
+    }
+    const mk = (k, label, cnt, dotClass = '') =>
+      `<button class="st-tab" type="button" role="tab" data-st="${k}" aria-selected="${statusFilter === k}">` +
+      `${dotClass ? `<span class="sdot ${dotClass}" aria-hidden="true"></span>` : ''}${label}<span class="st-cnt">${cnt}</span></button>`;
+    el.stTabs.innerHTML = mk('all', 'Все', items.length) +
+      STATUSES.map((label, k) => mk(String(k), label, counts[k], `s${k}`)).join('');
+  };
+
+  const renderSessions = () => {
+    const filtered = statusFilter === 'all' ? items : items.filter(i => String(i.status) === statusFilter);
+    const sorted = filtered.slice().sort((a, b) => {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      const ta = a.time || '', tb = b.time || '';
+      return ta < tb ? -1 : ta > tb ? 1 : 0;
+    });
+    if (!sorted.length) {
+      el.list.innerHTML = `<div class="glass empty">${items.length ? 'Нет съёмок с таким статусом' : 'Пока пусто'}</div>`;
+      return;
+    }
+    let lastDay = '';
+    el.list.innerHTML = sorted.map(i => {
+      const id = esc(i.id);
+      const isOpen = !!openIds[i.id];
+      const dayHead = i.date !== lastDay ? (lastDay = i.date, `<div class="day">${esc(fdate(i.date))}</div>`) : '';
+      const recv = recvOf(i), rest = restOf(i);
+      const stSwitch = `<div class="st-sw" role="group" aria-label="Статус съёмки">${STATUSES.map((lbl, k) =>
+        `<button type="button" class="st-opt s${k}" data-a="st" data-id="${id}" data-s="${k}" aria-pressed="${Number(i.status) === k}">${lbl}</button>`
+      ).join('')}</div>`;
+      return `${dayHead}<article class="glass item sess${isOpen ? ' open' : ''}">` +
+        `<div class="top" role="button" tabindex="0" data-id="${id}" aria-expanded="${isOpen}"><div><div class="name"><span class="sdot s${i.status}" title="${STATUSES[i.status]}" aria-hidden="true"></span>${esc(i.name)}</div>` +
+        `<div class="date">${esc(fCalShort(i.date))}${i.time ? ` · ${esc(i.time)}` : ''}${i.type ? `<span class="pl"> · ${esc(i.type)}</span>` : ''}${i.place ? `<span class="pl"> · ${esc(i.place)}</span>` : ''}</div></div>` +
+        `<div class="price">${money(i.price)}<span class="ch" aria-hidden="true">▾</span></div></div>` +
+        `<div class="more">${socialLinkHtml(i)}${infoLine(i)}${stSwitch}` +
+        `<div class="meta"><span>съёмка ${hrs(+i.dur || 0)}</span><span>дорога ${hrs(+i.trav || 0)}</span><span>всего ${hrs(hoursOf(i))}</span>` +
+        `${+i.exp > 0 ? `<span>расходы ${money(i.exp)}</span>` : ''}${recv > 0 ? `<span>получено ${money(recv)}</span>` : ''}` +
+        `${rest > 0 ? `<span>остаток ${money(rest)}</span>` : ''}<span>чистыми ${money(netOf(i))}</span></div>` +
+        `${exList(i)}${i.comment ? `<div class="cm">${esc(i.comment)}</div>` : ''}` +
+        `<div class="acts"><button class="btn" type="button" data-a="edit" data-id="${id}">Изменить</button>` +
+        `<button class="btn del" type="button" data-a="del" data-id="${id}">Удалить</button></div></div></article>`;
+    }).join('');
+  };
+
+  const renderDue = () => {
+    const today = dayOffset(0);
+    const names = leads.filter(l => l.remind && l.remind <= today).map(l => l.name);
+    el.due.classList.toggle('show', names.length > 0);
+    if (names.length) {
+      el.due.innerHTML = `Написать: <b>${names.slice(0, 3).map(esc).join(', ')}</b>${names.length > 3 ? ` и ещё ${names.length - 3}` : ''}`;
+    }
+  };
+
+  const syncTabs = () => {
+    el.tabs.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === tab)));
+    el.addBtn.textContent = tab === 'l' ? 'Добавить лида' : 'Добавить фотосессию';
+    renderStatusTabs();
+  };
+
+  const renderList = () => (tab === 'l' ? renderLeads() : renderSessions());
+
+  /* ===== Колёса времени ===== */
+  const wheels = {};
+  const stepOf = id => Math.max(1, Math.min(48, Math.round((Number($(id).value) || 0.25) * 4)));
+  const canMove = (id, dir) => { const st = stepOf(id); return dir > 0 ? st < 48 : st > 1; };
+  const wheelLabel = (id, unit, k) => {
+    const st = stepOf(id);
+    if (unit === 'h') { const h = Math.floor(st / 4) + k; return (h < 0 || h > 12) ? '' : `${h} ч`; }
+    const n = st + k;
+    return (n < 1 || n > 48) ? '' : `${pad((n * 15) % 60)} мин`;
+  };
+  const renderDuration = id => {
+    const sel = $(id), step = stepOf(id), base = `wheel-${id.slice(2)}`;
+    sel.value = String(step / 4);
+    $(`${base}-h`).setAttribute('aria-valuenow', String(Math.floor(step / 4)));
+    $(`${base}-m`).setAttribute('aria-valuenow', String((step % 4) * 15));
+    ['h', 'm'].forEach(u => wheels[id + u]?.draw());
+  };
+  const setDuration = (id, value) => {
+    const n = (value === null || value === undefined || value === '') ? 0.5 : Number(value);
+    const step = Math.max(1, Math.min(48, Math.round(n * 4)));
+    $(id).value = String(step / 4);
+    renderDuration(id);
+  };
+  const changeDuration = (id, unit, delta) => {
+    const sel = $(id);
+    const step = Math.max(1, Math.min(48, stepOf(id) + (unit === 'h' ? delta * 4 : delta)));
+    sel.value = String(step / 4);
+    renderDuration(id);
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  function makeWheel(id, unit) {
+    const wEl = $(`wheel-${id.slice(2)}-${unit}`);
+    const slots = [];
+    let offset = 0, raf = 0, anim = 0, dragging = false, lastY = 0, samples = [], idleT = 0;
+
+    wEl.innerHTML = '';
+    for (let k = -2; k <= 2; k++) {
+      const d = document.createElement('div');
+      d.className = 'wheel-val';
+      d.dataset.k = String(k);
+      wEl.appendChild(d);
+      slots.push(d);
+    }
+
+    const draw = () => {
+      raf = 0;
+      slots.forEach((d, i) => {
+        const k = i - 2, y = k * WH - offset, dist = Math.abs(y) / WH, txt = wheelLabel(id, unit, k);
+        if (d._t !== txt) { d.textContent = txt; d._t = txt; }
+        d.style.setProperty('--o', (txt ? Math.max(0, 1 - dist * 0.6) : 0).toFixed(3));
+        d.style.transform = `translate3d(0,calc(-50% + ${y.toFixed(2)}px),0) scale(${(1 - Math.min(dist, 2) * 0.07).toFixed(3)})`;
+      });
+    };
+    const queueDraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    const stopAnim = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } };
+    const activate = () => { clearTimeout(idleT); wEl.classList.add('is-active'); };
+    const settle = () => { clearTimeout(idleT); idleT = setTimeout(() => { if (!dragging && !anim) wEl.classList.remove('is-active'); }, 140); };
+
+    const apply = dpx => {
+      let blocked = false, guard = 0;
+      offset += dpx;
+      while (offset >= WH / 2 && guard++ < 64) {
+        if (canMove(id, 1)) { changeDuration(id, unit, 1); offset -= WH; }
+        else { offset = Math.min(offset, 10); blocked = true; break; }
+      }
+      while (offset <= -WH / 2 && guard++ < 64) {
+        if (canMove(id, -1)) { changeDuration(id, unit, -1); offset += WH; }
+        else { offset = Math.max(offset, -10); blocked = true; break; }
+      }
+      return blocked;
+    };
+
+    const snap = () => {
+      stopAnim();
+      const from = offset;
+      if (Math.abs(from) < 0.3) { offset = 0; draw(); settle(); return; }
+      let t0 = 0;
+      const step = now => {
+        if (!t0) t0 = now;
+        const t = Math.min(1, (now - t0) / 280);
+        offset = from * (1 - (1 - Math.pow(1 - t, 3)));
+        draw();
+        if (t < 1) anim = requestAnimationFrame(step);
+        else { anim = 0; offset = 0; draw(); settle(); }
+      };
+      anim = requestAnimationFrame(step);
+    };
+
+    const fling = v => {
+      stopAnim();
+      let last = 0;
+      const step = now => {
+        if (!last) { last = now; anim = requestAnimationFrame(step); return; }
+        const dt = Math.min(40, now - last);
+        last = now;
+        v *= Math.exp(-dt / 320);
+        const blocked = apply(v * dt);
+        draw();
+        if (blocked || Math.abs(v) < 0.03) { anim = 0; snap(); return; }
+        anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    };
+
+    wEl.addEventListener('pointerdown', e => {
+      stopAnim(); dragging = true; lastY = e.clientY;
+      samples = [{ t: e.timeStamp, y: e.clientY }];
+      activate();
+      try { wEl.setPointerCapture(e.pointerId); } catch {}
+      e.preventDefault();
+    });
+    wEl.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      apply(lastY - e.clientY);
+      lastY = e.clientY;
+      samples.push({ t: e.timeStamp, y: e.clientY });
+      if (samples.length > 6) samples.shift();
+      queueDraw();
+    });
+    const end = e => {
+      if (!dragging) return;
+      dragging = false;
+      let v = 0;
+      if (samples.length >= 2) {
+        const a = samples[0], b = samples[samples.length - 1], dt = b.t - a.t;
+        if (dt > 0 && dt < 200 && (!e || e.timeStamp - b.t < 90)) v = (a.y - b.y) / dt;
+      }
+      v = Math.max(-3.5, Math.min(3.5, v));
+      if (Math.abs(v) > WVMIN) fling(v); else snap();
+    };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => wEl.addEventListener(ev, end));
+    wEl.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        wEl.classList.add('is-active');
+        changeDuration(id, unit, e.key === 'ArrowUp' ? 1 : -1);
+      }
+    });
+    wEl.addEventListener('keyup', e => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') wEl.classList.remove('is-active');
+    });
+    wheels[id + unit] = { draw };
+  }
+
+  /* ===== Блокировка фона, шторки и поля форм ===== */
+  let lockY = 0, locked = false;
+  const hasOpenModal = () => el.ov.classList.contains('open') || el.lov.classList.contains('open') || el.dov.classList.contains('open') || el.bov.classList.contains('open') || el.fov.classList.contains('open');
+
+  const syncLock = () => {
+    const any = hasOpenModal(), st = document.body.style;
+    if (any && !locked) {
+      lockY = window.scrollY || 0;
+      st.position = 'fixed'; st.top = `${-lockY}px`; st.left = '0'; st.right = '0';
+      locked = true;
+    } else if (!any && locked) {
+      st.position = ''; st.top = ''; st.left = ''; st.right = '';
+      locked = false;
+      try { window.scrollTo(0, lockY); } catch {}
+    }
+  };
+
+  const setModal = (ovEl, open, focusEl) => {
+    ovEl.classList.toggle('open', open);
+    ovEl.setAttribute('aria-hidden', String(!open));
+    syncLock();
+    if (open) {
+      const sh = ovEl.querySelector('.sheet');
+      if (sh) sh.scrollTop = 0;
+      if (focusEl) setTimeout(() => focusEl.focus(), 50);
+      else document.activeElement?.blur?.();
+    }
+  };
+
+  const cleanPhoneDigits = raw => {
+    let d = String(raw || '').replace(/\D/g, '');
+    if (raw.trim().startsWith('+7') && d[0] === '7') d = d.slice(1);
+    else if (d.length === 11 && (d[0] === '7' || d[0] === '8')) d = d.slice(1);
+    return d.slice(0, 10);
+  };
+  const normalizePhone = input => { input.value = `+7${cleanPhoneDigits(input.value)}`; };
+  const phoneForSave = input => { const d = cleanPhoneDigits(input.value); return d ? `+7${d}` : ''; };
+
+  const syncPP = () => el.fPpAmt.classList.toggle('hide', !el.fPp.checked);
+
+  const expRow = (a, n) => {
+    const r = document.createElement('div');
+    r.className = 'exr';
+    r.innerHTML =
+      '<input type="number" class="ea" min="0" step="1" inputmode="numeric" placeholder="Сумма" aria-label="Сумма расхода">' +
+      '<input type="text" class="en" maxlength="80" placeholder="Комментарий" aria-label="Комментарий к расходу">' +
+      '<button type="button" class="rm" aria-label="Убрать расход">×</button>';
+    r.querySelector('.ea').value = a || '';
+    r.querySelector('.en').value = n || '';
+    el.exps.appendChild(r);
+    return r;
+  };
+  const readExps = () => [...el.exps.querySelectorAll('.exr')]
+    .map(r => ({ amount: Math.max(0, parseFloat(r.querySelector('.ea').value) || 0), note: r.querySelector('.en').value.trim() }))
+    .filter(e => e.amount > 0 || e.note);
+
+  const createSocialField = (netsEl, inputEl) => {
+    let net = 'tg';
+    netsEl.innerHTML = Object.entries(SOCIALS).map(([k, info]) =>
+      `<button type="button" class="soc-net" data-net="${k}" aria-pressed="${k === net}" title="${info.name}" aria-label="${info.name}">${info.svg}<span>${info.name}</span></button>`
+    ).join('');
+    const sync = nextNet => {
+      const norm = nextNet === 'web' || nextNet === 'wa' ? 'other' : nextNet;
+      net = norm in SOCIALS ? norm : 'tg';
+      netsEl.querySelectorAll('.soc-net').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.net === net)));
+      inputEl.placeholder = SOCIALS[net].ph;
+    };
+    netsEl.addEventListener('click', e => {
+      const b = e.target.closest('.soc-net');
+      if (b) sync(b.dataset.net);
+    });
+    inputEl.addEventListener('input', () => {
+      const det = detectSocialNet(inputEl.value);
+      if (det && det !== net) sync(det);
+    });
+    return {
+      set: (val, netVal) => {
+        inputEl.value = val || '';
+        sync(detectSocialNet(val) || netVal || 'tg');
+      },
+      get: () => ({ social: inputEl.value.trim(), socialNet: net })
+    };
+  };
+
+  const fSocField = createSocialField(el.fSocNets, el.fSoc);
+  const lSocField = createSocialField(el.lSocNets, el.lSoc);
+
+  const openForm = (id, pre) => {
+    editId = id || null;
+    leadFrom = pre ? pre.id : null;
+    const i = id ? items.find(x => x.id === id) : null;
+    el.ft.textContent = i ? 'Редактирование' : 'Новая фотосессия';
+    el.fName.value = i ? i.name : (pre ? pre.name : '');
+    fSocField.set(i ? i.social : pre?.social, i ? i.socialNet : pre?.socialNet);
+    el.fPhone.value = i ? (i.phone || '+7') : (pre?.phone || '+7');
+    normalizePhone(el.fPhone);
+    el.fType.value = i ? (i.type || '') : (pre?.type || '');
+    el.fPlace.value = i ? (i.place || '') : '';
+    el.fPp.checked = !!(i && i.prepaid);
+    el.fPpAmt.value = i && i.prepay ? i.prepay : '';
+    syncPP();
+    fDateCal.set(i ? i.date : dayOffset(0));
+    el.fTime.value = i ? (i.time || '') : '12:00';
+    setDuration('f-dur', i ? i.dur : '');
+    setDuration('f-trav', i ? i.trav : 0.5);
+    el.fPrice.value = i ? i.price : (pre?.price || '');
+    el.exps.innerHTML = '';
+    const ex = i ? (Array.isArray(i.exps) ? i.exps : (+i.exp > 0 ? [{ amount: i.exp, note: '' }] : [])) : [];
+    (ex.length ? ex : [{ amount: '', note: '' }]).forEach(e => expRow(e.amount, e.note));
+    el.fStatus.value = i ? String(Math.min(2, Math.max(0, Number(i.status) || 0))) : '0';
+    el.fCom.value = i ? (i.comment || '') : '';
+    setModal(el.ov, true, id ? null : el.fName);
+  };
+  const closeForm = () => { fDateCal.close(); setModal(el.ov, false); editId = null; leadFrom = null; };
+
+  const openLead = id => {
+    leadEditId = id || null;
+    const l = id ? leads.find(x => x.id === id) : null;
+    el.lt.textContent = l ? 'Редактирование' : 'Новый лид';
+    el.lName.value = l ? l.name : '';
+    lSocField.set(l?.social, l?.socialNet);
+    el.lPhone.value = l?.phone || '+7';
+    normalizePhone(el.lPhone);
+    el.lType.value = l?.type || '';
+    el.lPrice.value = l?.price || '';
+    lDateCal.set(l?.remind || '');
+    el.lNote.value = l?.note || '';
+    setModal(el.lov, true, id ? null : el.lName);
+  };
+  const closeLead = () => { lDateCal.close(); setModal(el.lov, false); leadEditId = null; };
+
+  let confirmCb = null;
+  let cancelCb = null;
+  const openConfirm = ({ title, text, okText = 'Подтвердить', danger = false, onConfirm, onCancel }) => {
+    confirmCb = onConfirm || null;
+    cancelCb = onCancel || null;
+    el.dt.textContent = title;
+    el.dtext.textContent = text;
+    el.dok.textContent = okText;
+    el.dok.classList.toggle('danger', !!danger);
+    setModal(el.dov, true);
+  };
+  const openDel = (title, text) => openConfirm({ title, text, okText: 'Удалить', danger: true });
+  const closeDel = (runCancel = true) => {
+    const onCancel = runCancel ? cancelCb : null;
+    setModal(el.dov, false);
+    delId = null;
+    confirmCb = null;
+    cancelCb = null;
+    if (onCancel) onCancel();
+  };
+
+  /* ===== Резервная копия (Экспорт / Импорт) ===== */
+  let bkMode = 'merge';
+  const showBkMsg = (text, ok = true) => {
+    el.bkMsg.textContent = text;
+    el.bkMsg.className = `bk-msg show ${ok ? 'ok' : 'err'}`;
+  };
+  const updateBkInfo = () => {
+    const s = items.length, l = leads.length;
+    el.bkInfo.textContent = (s || l) ? `Сейчас в базе: съёмок — ${s}, лидов — ${l}` : 'База пока пуста';
+  };
+  const openBackup = () => {
+    updateBkInfo();
+    el.bkMsg.className = 'bk-msg';
+    el.bkMsg.textContent = '';
+    el.bkPaste.value = '';
+    el.bkFile.value = '';
+    setModal(el.bov, true);
+  };
+  const closeBackup = () => setModal(el.bov, false);
+
+  const backupJson = () => JSON.stringify({
+    app: 'photostudio',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    items,
+    leads,
+    period
+  });
+
+  const downloadBackup = async () => {
+    const json = backupJson();
+    const fname = `photostudio-backup-${dayOffset(0)}.json`;
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    if (typeof File === 'function' && navigator.canShare) {
+      try {
+        const file = new File([blob], fname, { type: 'application/json' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Резервная копия фотостудии' });
+          showBkMsg('Файл копии передан на сохранение');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showBkMsg(`Файл ${fname} сохранён. Если в просмотрщике скачивание заблокировано — используйте «Скопировать текст».`);
+    } catch {
+      showBkMsg('Не удалось скачать файл здесь — нажмите «Скопировать текст»', false);
+    }
+  };
+
+  const copyBackup = async () => {
+    const json = backupJson();
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(json);
+        showBkMsg('Текст резервной копии скопирован в буфер обмена');
+        return;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = json;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, json.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (ok) { showBkMsg('Текст резервной копии скопирован в буфер обмена'); return; }
+    } catch {}
+    el.bkPaste.value = json;
+    el.bkPaste.focus();
+    el.bkPaste.select();
+    showBkMsg('Скопируйте выделенный текст из поля ниже вручную');
+  };
+
+  const sanitizeItem = (r, idx) => {
+    if (!r || typeof r !== 'object') return null;
+    const name = String(r.name || '').trim();
+    const date = String(r.date || '').trim();
+    if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const st = Number(r.status) > 2 ? normStatus(r.status) : Math.min(2, Math.max(0, parseInt(r.status, 10) || 0));
+    const price = Math.max(0, Number(r.price) || 0);
+    const exps = Array.isArray(r.exps)
+      ? r.exps.map(e => ({ amount: Math.max(0, Number(e?.amount) || 0), note: String(e?.note || '').trim().slice(0, 80) })).filter(e => e.amount > 0 || e.note)
+      : (+r.exp > 0 ? [{ amount: Math.max(0, Number(r.exp) || 0), note: '' }] : []);
+    const exp = exps.reduce((t, x) => t + x.amount, 0);
+    let prepaid = !!r.prepaid;
+    let prepay = prepaid ? Math.max(0, Number(r.prepay) || 0) : 0;
+    if (st >= 1 && (!prepaid || prepay < price)) { prepaid = true; prepay = price; }
+    const rawNet = String(r.socialNet || '');
+    const socialNet = rawNet === 'wa' || rawNet === 'web' ? 'other' : (rawNet in SOCIALS ? rawNet : 'tg');
+    return {
+      id: String(r.id || `i${Date.now().toString(36)}${idx}`),
+      name: name.slice(0, 80),
+      socialNet,
+      social: String(r.social || '').trim().slice(0, 160),
+      date,
+      time: /^\d{2}:\d{2}$/.test(String(r.time || '')) ? String(r.time) : '',
+      dur: Math.max(0.25, Number(r.dur) || 1),
+      trav: Math.max(0.25, Number(r.trav) || 0.25),
+      price,
+      exps,
+      exp,
+      phone: String(r.phone || '').trim().slice(0, 20),
+      type: TYPES.includes(r.type) ? r.type : TYPES[0],
+      place: String(r.place || '').trim().slice(0, 120),
+      prepaid,
+      prepay,
+      status: st,
+      comment: String(r.comment || '').trim().slice(0, 500)
+    };
+  };
+
+  const sanitizeLead = (r, idx) => {
+    if (!r || typeof r !== 'object') return null;
+    const name = String(r.name || '').trim();
+    if (!name) return null;
+    const rawNet = String(r.socialNet || '');
+    const socialNet = rawNet === 'wa' || rawNet === 'web' ? 'other' : (rawNet in SOCIALS ? rawNet : 'tg');
+    return {
+      id: String(r.id || `l${Date.now().toString(36)}${idx}`),
+      name: name.slice(0, 80),
+      socialNet,
+      social: String(r.social || '').trim().slice(0, 160),
+      phone: String(r.phone || '').trim().slice(0, 20),
+      type: TYPES.includes(r.type) ? r.type : TYPES[0],
+      price: Math.max(0, Number(r.price) || 0),
+      remind: /^\d{4}-\d{2}-\d{2}$/.test(String(r.remind || '')) ? String(r.remind) : '',
+      note: String(r.note || '').trim().slice(0, 500),
+      created: Number(r.created) || Date.now()
+    };
+  };
+
+  const applyBackup = rawText => {
+    const txt = String(rawText || '').trim();
+    if (!txt) { showBkMsg('Выберите файл или вставьте текст резервной копии', false); return; }
+    let data;
+    try { data = JSON.parse(txt); } catch { showBkMsg('Не удалось прочитать копию — проверьте файл или текст', false); return; }
+    if (!data || typeof data !== 'object' || (!Array.isArray(data.items) && !Array.isArray(data.leads))) {
+      showBkMsg('Файл не похож на резервную копию фотостудии', false);
+      return;
+    }
+    const nextItems = (Array.isArray(data.items) ? data.items : []).map(sanitizeItem).filter(Boolean);
+    const nextLeads = (Array.isArray(data.leads) ? data.leads : []).map(sanitizeLead).filter(Boolean);
+
+    if (bkMode === 'replace') {
+      items = nextItems;
+      leads = nextLeads;
+      if (data.period && data.period.k in PERIOD_NAMES) {
+        period = data.period;
+        writeStore(PKEY, period);
+        syncPeriodUI();
+      }
+      openIds = {};
+      openState = {};
+      writeStore(KEY, items);
+      writeStore(LKEY, leads);
+      render();
+      updateBkInfo();
+      el.bkPaste.value = '';
+      showBkMsg(`База заменена: съёмок — ${items.length}, лидов — ${leads.length}`);
+    } else {
+      if (!nextItems.length && !nextLeads.length) {
+        showBkMsg('В этой копии нет записей для добавления', false);
+        return;
+      }
+      const seenI = new Set(items.map(x => x.id));
+      const seenL = new Set(leads.map(x => x.id));
+      let addI = 0, addL = 0;
+      nextItems.forEach(x => { if (!seenI.has(x.id)) { seenI.add(x.id); items.push(x); addI++; } });
+      nextLeads.forEach(x => { if (!seenL.has(x.id)) { seenL.add(x.id); leads.push(x); addL++; } });
+      writeStore(KEY, items);
+      writeStore(LKEY, leads);
+      render();
+      updateBkInfo();
+      el.bkPaste.value = '';
+      showBkMsg(`Добавлено: съёмок — ${addI}, лидов — ${addL}`);
+    }
+  };
+
+  /* ===== Всплывающее меню, Google Sign-In и Google Drive ===== */
+  let gdFolder = readStore(GDKEY, f => f && typeof f.id === 'string' && typeof f.path === 'string', () => ({ id: 'root', path: 'Мой диск' }));
+  let gdChecking = true;
+  let gdNeedsAuth = true;
+  let gdHasSession = false;
+  let gdNeedsRegrant = false;
+  let gdUser = null;
+  let gdToken = null; // строго только в памяти (не сохраняется в localStorage/sessionStorage)
+  let gdSigningIn = false;
+  let gdAuthApi = null;
+  let gdGisPromise = null;
+  let gdBusy = false;
+
+  const setTopMenu = open => {
+    el.topMenu.classList.toggle('open', open);
+    el.bkBtn.setAttribute('aria-expanded', String(open));
+    if (open) { setDD(false); closeCal(); }
+  };
+
+  const showGdMsg = (text, ok = true) => {
+    if (!text) { el.gdMsg.className = 'tm-msg'; el.gdMsg.textContent = ''; return; }
+    el.gdMsg.textContent = text;
+    el.gdMsg.className = `tm-msg show ${ok ? 'ok' : 'err'}`;
+  };
+
+  const renderDriveMenu = () => {
+    const authed = !gdChecking && !gdNeedsAuth && !!gdToken;
+    const hasSavedUser = !gdChecking && !authed && gdHasSession && !!gdUser;
+    el.bkBtn.classList.toggle('is-on', authed);
+    el.gdBadge.textContent = gdChecking ? 'Проверка…' : (authed ? 'Подключён' : (hasSavedUser ? 'Обновить' : 'Не подключён'));
+    el.gdBadge.classList.toggle('off', !authed);
+    el.gdChecking.classList.toggle('hide', !gdChecking);
+    el.gdSignedOut.classList.toggle('hide', gdChecking || authed);
+    el.gdSignedIn.classList.toggle('hide', gdChecking || !authed);
+    el.gdResumeBox.classList.toggle('hide', !hasSavedUser);
+    el.gdFreshBox.classList.toggle('hide', hasSavedUser);
+    el.gdFileWarn.classList.toggle('hide', location.protocol !== 'file:');
+    el.gdSignin.disabled = gdSigningIn;
+    el.gdResume.disabled = gdSigningIn;
+    if (hasSavedUser) {
+      el.gdResumeUser.textContent = gdUser?.email || gdUser?.displayName || 'Аккаунт Google';
+      el.gdResumePath.textContent = gdFolder.path || 'Мой диск';
+    }
+    if (authed) {
+      el.gdUser.textContent = gdUser?.email || gdUser?.displayName || 'Аккаунт Google';
+      el.gdPath.textContent = gdFolder.path || 'Мой диск';
+    }
+    el.gdRegrant.classList.toggle('hide', !authed || !gdNeedsRegrant);
+    el.gdExport.disabled = gdBusy;
+    el.gdImport.disabled = gdBusy;
+    el.gdPick.disabled = gdBusy;
+    el.gdRegrant.disabled = gdSigningIn || gdBusy;
+  };
+
+  let hasParentBridge = false;
+  try {
+    hasParentBridge = window.parent !== window && window.parent.location.origin === window.location.origin;
+  } catch {}
+
+  const formatAuthError = (code, message) => {
+    if (code === 'auth/popup-blocked') {
+      return 'Всплывающее окно заблокировано браузером — разрешите всплывающие окна и повторите.';
+    }
+    if (code === 'auth/unauthorized-domain') {
+      return `Домен ${location.hostname} не добавлен в разрешённые для входа Google (${code}). Откройте приложение по опубликованной ссылке.`;
+    }
+    if (code === 'auth/operation-not-allowed') {
+      return `Вход через Google не включён в проекте (${code}).`;
+    }
+    if (code === 'auth/internal-error' || code === 'auth/missing-initial-state') {
+      return `Ошибка окна разрешений браузера (${code}). Если вы открыли приложение внутри редактора на телефоне, откройте ссылку в отдельной вкладке браузера.`;
+    }
+    if (code === 'REFRESH_NEEDS_POPUP') {
+      return 'Нажмите «Sign in with Google» ниже, чтобы обновить разрешение на Google Диск.';
+    }
+    if (code === 'NO_TOKEN') {
+      return 'Google не передал токен доступа к Диску. Повторите вход и отметьте все галочки разрешений.';
+    }
+    const detail = code || message;
+    return detail ? `Не удалось войти через Google (${detail}).` : 'Не удалось войти через Google. Попробуйте ещё раз.';
+  };
+
+  const hasFullDriveScope = scopeStr => Boolean(scopeStr && String(scopeStr).split(/\s+/).includes(REQUIRED_DRIVE_SCOPE));
+
+  const verifyTokenDriveScope = async token => {
+    try {
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : 0;
+      try {
+        const rawUrl = `https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(token)}`;
+        const targetUrl = location.protocol !== 'file:'
+          ? `/api/drive-proxy?url=${encodeURIComponent(rawUrl)}`
+          : rawUrl;
+        const res = await fetch(targetUrl, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: ctrl?.signal
+        });
+        if (!res.ok) return true;
+        const data = await res.json();
+        return hasFullDriveScope(data?.scope);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    } catch {
+      return true;
+    }
+  };
+
+  const loadStandaloneGis = () => {
+    if (window.google?.accounts?.oauth2) return Promise.resolve(true);
+    if (gdGisPromise) return gdGisPromise;
+    gdGisPromise = new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(Boolean(window.google?.accounts?.oauth2));
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+    return gdGisPromise;
+  };
+
+  const requestStandaloneGisToken = async (hint, prompt, timeoutMs) => {
+    if (!FIREBASE_CONFIG.oAuthClientId) return { token: null, incompleteScope: false };
+    const ok = await loadStandaloneGis();
+    const oauth2 = window.google?.accounts?.oauth2;
+    if (!ok || !oauth2) return { token: null, incompleteScope: false };
+    return new Promise(resolve => {
+      let done = false;
+      const finish = res => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(res);
+      };
+      const timer = setTimeout(() => finish({ token: null, incompleteScope: false }), timeoutMs);
+      try {
+        const client = oauth2.initTokenClient({
+          client_id: FIREBASE_CONFIG.oAuthClientId,
+          scope: SCOPES.join(' '),
+          ...(hint ? { hint } : {}),
+          callback: resp => {
+            if (resp?.error || !resp?.access_token) { finish({ token: null, incompleteScope: false }); return; }
+            if (resp.scope && !hasFullDriveScope(resp.scope)) {
+              finish({ token: resp.access_token, incompleteScope: true });
+              return;
+            }
+            finish({ token: resp.access_token, incompleteScope: false });
+          },
+          error_callback: () => finish({ token: null, incompleteScope: false })
+        });
+        client.requestAccessToken({ prompt, ...(hint ? { hint } : {}) });
+      } catch {
+        finish({ token: null, incompleteScope: false });
+      }
+    });
+  };
+
+  const ensureFirebaseAuth = async () => {
+    if (gdAuthApi) return gdAuthApi;
+    if (location.protocol === 'file:') throw new Error('FILE_PROTOCOL');
+    void loadStandaloneGis();
+    const [{ initializeApp, getApps }, { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged }] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js')
+    ]);
+    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const mkProvider = prompt => {
+      const p = new GoogleAuthProvider();
+      SCOPES.forEach(s => p.addScope(s));
+      p.setCustomParameters({ prompt });
+      return p;
+    };
+    gdAuthApi = { auth, mkProvider, GoogleAuthProvider, signInWithPopup };
+    let seq = 0;
+    onAuthStateChanged(auth, async user => {
+      const curSeq = ++seq;
+      if (!user) {
+        gdUser = null;
+        gdHasSession = false;
+        gdToken = null;
+        gdNeedsAuth = true;
+        gdNeedsRegrant = false;
+        gdChecking = false;
+        renderDriveMenu();
+        return;
+      }
+      gdUser = user;
+      gdHasSession = true;
+      if (gdToken) {
+        gdNeedsAuth = false;
+        gdChecking = false;
+        renderDriveMenu();
+        return;
+      }
+      if (gdSigningIn) return;
+      gdChecking = true;
+      renderDriveMenu();
+      const { token: silentToken, incompleteScope } = await requestStandaloneGisToken(user.email || undefined, '', 3800);
+      if (curSeq !== seq || gdSigningIn) return;
+      const hasFull = silentToken ? (incompleteScope ? false : await verifyTokenDriveScope(silentToken)) : false;
+      if (curSeq !== seq || gdSigningIn) return;
+      gdToken = silentToken;
+      gdNeedsAuth = !silentToken;
+      gdNeedsRegrant = Boolean(silentToken && !hasFull);
+      gdChecking = false;
+      renderDriveMenu();
+      if (gdNeedsRegrant) showGdMsg('Выдан ограниченный доступ (только отдельные файлы). Нажмите «Выдать полный доступ к Диску» и отметьте все галочки.', false);
+    });
+    return gdAuthApi;
+  };
+
+  if (hasParentBridge) {
+    window.addEventListener('message', e => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return;
+      const msg = e.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'ps-gd-state') {
+        gdChecking = !!msg.checking;
+        gdNeedsAuth = !!msg.needsAuth;
+        gdHasSession = !!msg.hasSession;
+        gdUser = msg.user || null;
+        gdToken = msg.token || null;
+        gdNeedsRegrant = Boolean(gdToken && msg.incompleteScope);
+        renderDriveMenu();
+        if (gdNeedsRegrant) {
+          showGdMsg('Выдан ограниченный доступ (только отдельные файлы). Нажмите «Выдать полный доступ к Диску» и отметьте все галочки.', false);
+        }
+      } else if (msg.type === 'ps-gd-signin-ok') {
+        gdSigningIn = false;
+        gdNeedsRegrant = Boolean(msg.incompleteScope);
+        if (gdNeedsRegrant) {
+          showGdMsg('Выдан ограниченный доступ — нажмите «Выдать полный доступ к Диску» и отметьте все галочки разрешений Google Диска.', false);
+        } else {
+          showGdMsg('Google Диск подключён');
+        }
+        renderDriveMenu();
+      } else if (msg.type === 'ps-gd-signin-err') {
+        gdSigningIn = false;
+        const code = msg.code || '';
+        if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+          showGdMsg(formatAuthError(code, msg.message || ''), false);
+        }
+        renderDriveMenu();
+      }
+    });
+    window.parent.postMessage({ type: 'ps-gd-ready' }, window.location.origin);
+  } else {
+    ensureFirebaseAuth().catch(() => {
+      gdChecking = false;
+      gdNeedsAuth = true;
+      gdToken = null;
+      renderDriveMenu();
+    });
+  }
+
+  const gdSignIn = async ({ mode = 'popup', forceConsent = false } = {}) => {
+    if (gdSigningIn) return;
+    if (location.protocol === 'file:') {
+      showGdMsg('Откройте приложение по веб-ссылке (https://), чтобы подключить Google Диск', false);
+      return;
+    }
+    gdSigningIn = true;
+    showGdMsg('');
+    renderDriveMenu();
+    if (hasParentBridge) {
+      window.parent.postMessage({ type: 'ps-gd-signin', mode, forceConsent }, window.location.origin);
+      return;
+    }
+    try {
+      const { auth, mkProvider, GoogleAuthProvider, signInWithPopup } = await ensureFirebaseAuth();
+      if (mode === 'refresh' && gdUser && window.google?.accounts?.oauth2) {
+        const { token: refreshed, incompleteScope } = await requestStandaloneGisToken(gdUser.email || undefined, '', 15000);
+        if (refreshed) {
+          const hasFull = incompleteScope ? false : await verifyTokenDriveScope(refreshed);
+          gdToken = refreshed;
+          gdNeedsAuth = false;
+          gdChecking = false;
+          gdNeedsRegrant = !hasFull;
+          if (gdNeedsRegrant) showGdMsg('Выдан ограниченный доступ — нажмите «Выдать полный доступ к Диску» и отметьте все галочки.', false);
+          else showGdMsg('Google Диск подключён');
+          return;
+        }
+        throw Object.assign(new Error('Refresh requires popup'), { code: 'REFRESH_NEEDS_POPUP' });
+      }
+      const result = await signInWithPopup(auth, mkProvider(forceConsent ? 'consent select_account' : 'select_account'));
+      const cred = GoogleAuthProvider.credentialFromResult(result);
+      const tokenResp = result?._tokenResponse;
+      const token = cred?.accessToken || tokenResp?.oauthAccessToken || null;
+      if (!token) throw Object.assign(new Error('No OAuth access token'), { code: 'NO_TOKEN' });
+      const hasFull = tokenResp?.scope ? hasFullDriveScope(tokenResp.scope) : await verifyTokenDriveScope(token);
+      gdUser = result.user;
+      gdHasSession = true;
+      gdToken = token;
+      gdNeedsAuth = false;
+      gdChecking = false;
+      gdNeedsRegrant = !hasFull;
+      if (gdNeedsRegrant) showGdMsg('Выдан ограниченный доступ — нажмите «Выдать полный доступ к Диску» и отметьте все галочки.', false);
+      else showGdMsg('Google Диск подключён');
+    } catch (err) {
+      const code = err?.code || '';
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        showGdMsg(formatAuthError(code, err?.message || ''), false);
+      }
+    } finally {
+      gdSigningIn = false;
+      renderDriveMenu();
+    }
+  };
+
+  const gdSignOut = async () => {
+    if (hasParentBridge) {
+      gdUser = null;
+      gdHasSession = false;
+      gdToken = null;
+      gdNeedsAuth = true;
+      gdNeedsRegrant = false;
+      showGdMsg('');
+      renderDriveMenu();
+      window.parent.postMessage({ type: 'ps-gd-signout' }, window.location.origin);
+      return;
+    }
+    try {
+      const { auth } = await ensureFirebaseAuth();
+      await auth.signOut();
+    } catch {}
+    gdUser = null;
+    gdHasSession = false;
+    gdToken = null;
+    gdNeedsAuth = true;
+    gdNeedsRegrant = false;
+    showGdMsg('');
+    renderDriveMenu();
+  };
+
+  const driveRequest = async (url, opts = {}, responseType = 'json') => {
+    if (!gdToken) {
+      gdNeedsAuth = true;
+      renderDriveMenu();
+      throw new Error('AUTH_REQUIRED');
+    }
+    const headers = new Headers(opts.headers || {});
+    headers.set('Authorization', `Bearer ${gdToken}`);
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer = 0;
+    const timeoutErr = () => {
+      const tErr = new Error('TIMEOUT');
+      tErr.isTimeout = true;
+      return tErr;
+    };
+    const timeoutPromise = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        try { ctrl?.abort(); } catch {}
+        reject(timeoutErr());
+      }, 30000);
+    });
+
+    const targetUrl = location.protocol !== 'file:'
+      ? `/api/drive-proxy?url=${encodeURIComponent(url)}`
+      : url;
+
+    const run = async () => {
+      let res;
+      try {
+        res = await fetch(targetUrl, { ...opts, headers, signal: opts.signal || ctrl?.signal });
+      } catch (err) {
+        if (err?.name === 'AbortError') throw timeoutErr();
+        if (targetUrl !== url) {
+          try {
+            res = await fetch(url, { ...opts, headers, signal: opts.signal || ctrl?.signal });
+          } catch (err2) {
+            if (err2?.name === 'AbortError') throw timeoutErr();
+            throw err2;
+          }
+        } else {
+          throw err;
+        }
+      }
+      if (res.status === 401) {
+        gdToken = null;
+        gdNeedsAuth = true;
+        if (hasParentBridge) window.parent.postMessage({ type: 'ps-gd-invalidate' }, window.location.origin);
+        renderDriveMenu();
+        showGdMsg('Сессия Google истекла — подтвердите доступ и повторите', false);
+        throw new Error('UNAUTHORIZED');
+      }
+      if (!res.ok) {
+        let detail = '';
+        let reason = '';
+        try {
+          const j = await res.json();
+          detail = j?.error?.message || '';
+          reason = j?.error?.errors?.[0]?.reason || '';
+        } catch {}
+        const err = new Error(detail || `HTTP ${res.status}`);
+        err.status = res.status;
+        err.reason = reason;
+        throw err;
+      }
+      return responseType === 'text' ? res.text() : res.json();
+    };
+    try {
+      return await Promise.race([run(), timeoutPromise]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+
+  const formatDriveError = (err, fallback) => {
+    if (!err) return fallback;
+    if (err.message === 'TIMEOUT') return 'Google Диск долго не отвечает — проверьте интернет или VPN и повторите';
+    if (err.status === 403) {
+      gdNeedsRegrant = true;
+      renderDriveMenu();
+      if (/insufficient|permission|scope/i.test(`${err.reason || ''} ${err.message || ''}`)) {
+        return 'Нет полных прав на Google Диск (403). Нажмите «Выдать полный доступ к Диску» и отметьте все галочки разрешений.';
+      }
+      return `Доступ к Google Диску запрещён (403): ${err.message || 'проверьте права доступа'}`;
+    }
+    return err.message ? `${fallback}: ${err.message}` : fallback;
+  };
+
+  /* ----- Выбор папки на Google Диске ----- */
+  let navStack = [{ id: 'root', name: 'Мой диск' }];
+  const showFolderMsg = (text, ok = true) => {
+    if (!text) { el.fMsg.className = 'bk-msg'; el.fMsg.textContent = ''; return; }
+    el.fMsg.textContent = text;
+    el.fMsg.className = `bk-msg show ${ok ? 'ok' : 'err'}`;
+  };
+  const currentNav = () => navStack[navStack.length - 1];
+  const renderBreadcrumbs = () => {
+    el.fBc.innerHTML = navStack.map((c, idx) =>
+      `${idx ? '<span class="f-bc-sep" aria-hidden="true">/</span>' : ''}<button type="button" class="f-crumb" data-idx="${idx}">${esc(c.name)}</button>`
+    ).join('');
+  };
+  const loadFolders = async () => {
+    const cur = currentNav();
+    renderBreadcrumbs();
+    showFolderMsg('');
+    el.fList.innerHTML = '<div class="f-empty">Загрузка папок…</div>';
+    try {
+      const q = `'${cur.id}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+      const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&orderBy=name&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+      const data = await driveRequest(url);
+      const folders = Array.isArray(data.files) ? data.files : [];
+      if (!folders.length) {
+        el.fList.innerHTML = '<div class="f-empty">В этой папке нет подпапок</div>';
+        return;
+      }
+      el.fList.innerHTML = folders.map(f =>
+        `<button type="button" class="f-item" data-fid="${esc(f.id)}" data-fname="${esc(f.name)}">` +
+        `<span class="f-item-l"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b2bb0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>${esc(f.name)}</span></span>` +
+        `<span aria-hidden="true">›</span></button>`
+      ).join('');
+    } catch (err) {
+      if (err.message === 'AUTH_REQUIRED' || err.message === 'UNAUTHORIZED') { closeFolders(); return; }
+      const msg = formatDriveError(err, 'Не удалось загрузить папки');
+      showFolderMsg(msg, false);
+      el.fList.innerHTML = '<div class="f-empty">Не удалось загрузить папки <button type="button" class="tm-link" id="f-retry">Повторить</button></div>';
+    }
+  };
+  const openFolders = () => {
+    setTopMenu(false);
+    navStack = [{ id: 'root', name: 'Мой диск' }];
+    el.fNewName.value = '';
+    setModal(el.fov, true);
+    loadFolders();
+  };
+  const closeFolders = () => setModal(el.fov, false);
+
+  const createDriveFolder = async () => {
+    const name = el.fNewName.value.trim();
+    if (!name) return;
+    const cur = currentNav();
+    el.fNewBtn.disabled = true;
+    showFolderMsg('');
+    try {
+      const payload = {
+        name,
+        mimeType: 'application/vnd.google-apps.folder',
+        ...(cur.id && cur.id !== 'root' ? { parents: [cur.id] } : {})
+      };
+      const created = await driveRequest('https://www.googleapis.com/drive/v3/files?fields=id,name&supportsAllDrives=true', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      el.fNewName.value = '';
+      navStack.push({ id: created.id, name: created.name });
+      await loadFolders();
+      showFolderMsg(`Папка «${created.name}» создана`);
+    } catch (err) {
+      if (err.message !== 'AUTH_REQUIRED' && err.message !== 'UNAUTHORIZED') {
+        showFolderMsg(formatDriveError(err, 'Не удалось создать папку'), false);
+      }
+    } finally {
+      el.fNewBtn.disabled = false;
+    }
+  };
+
+  /* ----- Поиск, экспорт (перезапись) и импорт на Google Диске ----- */
+  const findDriveBackup = async folderId => {
+    const parentId = folderId || 'root';
+    const q = `'${parentId}' in parents and name = '${GD_FILE_NAME}' and trashed = false`;
+    const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=5&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+    const data = await driveRequest(url);
+    return Array.isArray(data.files) && data.files.length ? data.files[0] : null;
+  };
+
+  const checkFolderExists = async folderId => {
+    if (!folderId || folderId === 'root') return true;
+    try {
+      const data = await driveRequest(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,trashed&supportsAllDrives=true`);
+      return Boolean(data?.id && !data.trashed);
+    } catch (err) {
+      if (err.status === 404) return false;
+      throw err;
+    }
+  };
+
+  const writeDriveFile = async existingId => {
+    const json = backupJson();
+    if (existingId) {
+      await driveRequest(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=media&supportsAllDrives=true&fields=id,name,modifiedTime`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: json
+      });
+      return 'updated';
+    }
+    const meta = {
+      name: GD_FILE_NAME,
+      mimeType: 'application/json',
+      ...(gdFolder.id && gdFolder.id !== 'root' ? { parents: [gdFolder.id] } : {})
+    };
+    const boundary = 'ps_gd_' + Math.random().toString(36).slice(2);
+    const body =
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${json}\r\n--${boundary}--`;
+    await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,modifiedTime', {
+      method: 'POST',
+      headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+      body
+    });
+    return 'created';
+  };
+
+  const gdExportBackup = async () => {
+    if (gdBusy) return;
+    if (!gdToken) {
+      gdNeedsAuth = true;
+      renderDriveMenu();
+      showGdMsg('Сначала подключите Google Диск', false);
+      return;
+    }
+    gdBusy = true;
+    renderDriveMenu();
+    let settled = false;
+    showGdMsg(gdFolder.id && gdFolder.id !== 'root' ? 'Проверка папки на Google Диске…' : 'Поиск файла в папке…');
+    try {
+      if (gdFolder.id && gdFolder.id !== 'root') {
+        const folderOk = await checkFolderExists(gdFolder.id);
+        if (!folderOk) {
+          gdFolder = { id: 'root', path: 'Мой диск' };
+          writeStore(GDKEY, gdFolder);
+          showGdMsg('Выбранная папка удалена или недоступна — путь сброшен на «Мой диск»', false);
+          settled = true;
+          return;
+        }
+        showGdMsg('Поиск файла в папке…');
+      }
+      const existing = await findDriveBackup(gdFolder.id);
+      if (existing) {
+        showGdMsg('');
+        settled = true;
+        setTopMenu(false);
+        openConfirm({
+          title: 'Перезаписать файл?',
+          text: `Обновить «${GD_FILE_NAME}» в папке «${gdFolder.path}» (съёмок: ${items.length}, лидов: ${leads.length})?`,
+          okText: 'Перезаписать',
+          danger: false,
+          onCancel: () => { showGdMsg(''); },
+          onConfirm: async () => {
+            gdBusy = true;
+            renderDriveMenu();
+            showGdMsg('Перезапись файла…');
+            let okDone = false;
+            try {
+              await writeDriveFile(existing.id);
+              setTopMenu(true);
+              showGdMsg(`Файл перезаписан в папке «${gdFolder.path}»`);
+              okDone = true;
+            } catch (err) {
+              setTopMenu(true);
+              if (err.message === 'AUTH_REQUIRED') showGdMsg('Войдите в Google Диск и повторите', false);
+              else if (err.message !== 'UNAUTHORIZED') showGdMsg(formatDriveError(err, 'Не удалось перезаписать файл на Google Диске'), false);
+              okDone = true;
+            } finally {
+              gdBusy = false;
+              if (!okDone) showGdMsg('');
+              renderDriveMenu();
+            }
+          }
+        });
+      } else {
+        showGdMsg('Сохранение файла на Google Диск…');
+        await writeDriveFile(null);
+        showGdMsg(`Сохранено в папку «${gdFolder.path}»`);
+        settled = true;
+      }
+    } catch (err) {
+      settled = true;
+      if (err.message === 'AUTH_REQUIRED') {
+        showGdMsg('Войдите в Google Диск и повторите', false);
+      } else if (err.message !== 'UNAUTHORIZED') {
+        showGdMsg(formatDriveError(err, 'Не удалось сохранить файл на Google Диск'), false);
+      }
+    } finally {
+      gdBusy = false;
+      if (!settled) showGdMsg('');
+      renderDriveMenu();
+    }
+  };
+
+  const gdImportBackup = async () => {
+    if (gdBusy) return;
+    if (!gdToken) {
+      gdNeedsAuth = true;
+      renderDriveMenu();
+      showGdMsg('Сначала подключите Google Диск', false);
+      return;
+    }
+    gdBusy = true;
+    renderDriveMenu();
+    let settled = false;
+    showGdMsg('Поиск файла на Google Диске…');
+    try {
+      if (gdFolder.id && gdFolder.id !== 'root') {
+        const folderOk = await checkFolderExists(gdFolder.id);
+        if (!folderOk) {
+          gdFolder = { id: 'root', path: 'Мой диск' };
+          writeStore(GDKEY, gdFolder);
+          showGdMsg('Выбранная папка удалена или недоступна — путь сброшен на «Мой диск»', false);
+          settled = true;
+          return;
+        }
+      }
+      const existing = await findDriveBackup(gdFolder.id);
+      if (!existing) {
+        showGdMsg(`В папке «${gdFolder.path}» нет файла ${GD_FILE_NAME}`, false);
+        settled = true;
+        return;
+      }
+      showGdMsg('Загрузка файла с Google Диска…');
+      const text = await driveRequest(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(existing.id)}?alt=media&supportsAllDrives=true`, {}, 'text');
+      let data;
+      try { data = JSON.parse(text); } catch { showGdMsg('Файл копии на Диске повреждён', false); settled = true; return; }
+      if (!data || typeof data !== 'object' || (!Array.isArray(data.items) && !Array.isArray(data.leads))) {
+        showGdMsg('Файл на Диске не похож на копию фотостудии', false);
+        settled = true;
+        return;
+      }
+      const nextItems = (Array.isArray(data.items) ? data.items : []).map(sanitizeItem).filter(Boolean);
+      const nextLeads = (Array.isArray(data.leads) ? data.leads : []).map(sanitizeLead).filter(Boolean);
+      showGdMsg('');
+      settled = true;
+      setTopMenu(false);
+      openConfirm({
+        title: 'Загрузить из Google Диска?',
+        text: `В файле найдено: съёмок — ${nextItems.length}, лидов — ${nextLeads.length}. Текущие записи на устройстве будут заменены.`,
+        okText: 'Импортировать',
+        danger: false,
+        onCancel: () => { showGdMsg(''); },
+        onConfirm: () => {
+          items = nextItems;
+          leads = nextLeads;
+          if (data.period && data.period.k in PERIOD_NAMES) {
+            period = data.period;
+            writeStore(PKEY, period);
+            syncPeriodUI();
+          }
+          openIds = {};
+          openState = {};
+          writeStore(KEY, items);
+          writeStore(LKEY, leads);
+          render();
+          setTopMenu(true);
+          showGdMsg(`Импортировано: съёмок — ${items.length}, лидов — ${leads.length}`);
+        }
+      });
+    } catch (err) {
+      settled = true;
+      if (err.message === 'AUTH_REQUIRED') {
+        showGdMsg('Войдите в Google Диск и повторите', false);
+      } else if (err.message !== 'UNAUTHORIZED') {
+        showGdMsg(formatDriveError(err, 'Не удалось загрузить файл с Google Диска'), false);
+      }
+    } finally {
+      gdBusy = false;
+      if (!settled) showGdMsg('');
+      renderDriveMenu();
+    }
+  };
+
+  /* ===== Раскрытие карточки в область экрана и автосворачивание у краёв ===== */
+  let idleT = 0, touching = false, anims = [], spcBase = 0, ticking = false, checkQ = false, revealRaf = 0;
+
+  const markTop = (id, card) => {
+    const top = card.getBoundingClientRect().top;
+    openState[id] = { min: top, max: top, last: top };
+  };
+  const markOpenTops = () => el.list.querySelectorAll('.sess.open').forEach(c => markTop(c.querySelector('.top').dataset.id, c));
+  const shiftState = (st, dl) => { st.min += dl; st.max += dl; st.last += dl; };
+  const stopReveal = () => { if (revealRaf) { cancelAnimationFrame(revealRaf); revealRaf = 0; } };
+
+  const smoothScrollBy = delta => {
+    stopReveal();
+    const startY = window.scrollY || 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - vh);
+    const targetY = Math.max(0, Math.min(maxY, startY + delta));
+    const diff = targetY - startY;
+    if (Math.abs(diff) < 2) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo(0, targetY);
+      markOpenTops();
+      return;
+    }
+    const dur = 280;
+    let t0 = 0;
+    const step = now => {
+      if (!t0) t0 = now;
+      const t = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, startY + diff * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) {
+        revealRaf = requestAnimationFrame(step);
+      } else {
+        revealRaf = 0;
+        markOpenTops();
+        if (spcBase > 0) { clearTimeout(idleT); idleT = setTimeout(reclaim, 140); }
+      }
+    };
+    revealRaf = requestAnimationFrame(step);
+  };
+
+  const revealCard = card => {
+    const rect = card.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const pad = 16;
+    let delta = 0;
+    if (rect.top < pad) {
+      delta = rect.top - pad;
+    } else if (rect.bottom > vh - pad) {
+      delta = rect.height <= vh - pad * 2 ? rect.bottom - (vh - pad) : rect.top - pad;
+    }
+    if (Math.abs(delta) >= 2) smoothScrollBy(delta);
+  };
+
+  const setSpacer = () => {
+    let t = spcBase;
+    for (const a of anims) if (a.down) t += a.h0 * a.e;
+    el.spc.style.height = `${t}px`;
+  };
+  const applyShift = (a, dl) => {
+    if (!dl) return;
+    const all = el.list.querySelectorAll('.sess');
+    const ia = [...all].indexOf(a.card);
+    if (ia < 0) return;
+    all.forEach((card, k) => {
+      const id = card.querySelector('.top').dataset.id;
+      const st = openState[id];
+      if (!openIds[id] || !st) return;
+      if (a.down && k < ia) shiftState(st, dl);
+      else if (!a.down && k > ia) shiftState(st, -dl);
+    });
+  };
+  const endAnim = a => {
+    a.more.removeAttribute('style');
+    if (a.down) spcBase += a.h0;
+    if (!openIds[a.id]) a.card.classList.remove('open');
+  };
+  const finishAnim = id => {
+    anims = anims.filter(a => {
+      if (a.id !== id) return true;
+      applyShift(a, (1 - a.pe) * a.h0);
+      endAnim(a);
+      return false;
+    });
+    setSpacer();
+  };
+  const finishAnims = () => { stopReveal(); anims.forEach(endAnim); anims = []; setSpacer(); };
+
+  const reclaim = () => {
+    if (touching || anims.length || revealRaf || spcBase <= 0 || hasOpenModal()) return;
+    const S = spcBase, c = Math.min(S, Math.max(0, window.scrollY || 0)), rest = S - c;
+    spcBase = 0;
+    if (c > 0) window.scrollBy(0, -c);
+    el.spc.style.height = `${rest}px`;
+    if (rest > 0) {
+      el.spc.style.transition = 'height .3s ease';
+      el.spc.style.height = '0px';
+      setTimeout(() => { el.spc.style.transition = ''; markOpenTops(); }, 350);
+    }
+  };
+
+  const tick = now => {
+    ticking = false;
+    anims = anims.filter(a => {
+      const t = Math.max(0, Math.min(1, (now - a.t0) / COLLAPSE_DUR));
+      a.e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      applyShift(a, (a.e - a.pe) * a.h0);
+      a.pe = a.e;
+      a.more.style.height = `${a.h0 * (1 - a.e)}px`;
+      a.more.style.opacity = String(1 - a.e);
+      if (t >= 1) { endAnim(a); return false; }
+      return true;
+    });
+    setSpacer();
+    if (anims.length) { ticking = true; requestAnimationFrame(tick); }
+    else { clearTimeout(idleT); idleT = setTimeout(reclaim, 140); }
+  };
+
+  const startCollapse = (card, id, down) => {
+    const more = card.querySelector('.more'), h0 = more.offsetHeight;
+    openIds[id] = false;
+    delete openState[id];
+    card.querySelector('.top').setAttribute('aria-expanded', 'false');
+    more.style.overflow = 'hidden';
+    more.style.height = `${h0}px`;
+    anims.push({ id, card, more, h0, down, e: 0, pe: 0, t0: performance.now() });
+    if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+  };
+
+  const checkCollapse = () => {
+    checkQ = false;
+    if (tab !== 's' || revealRaf || hasOpenModal()) return;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const edge = Math.round(Math.min(40, Math.max(20, vh * 0.04)));
+    el.list.querySelectorAll('.sess.open').forEach(card => {
+      const id = card.querySelector('.top').dataset.id;
+      if (!openIds[id]) return;
+      const rect = card.getBoundingClientRect();
+      const top = rect.top;
+      const st = openState[id];
+      if (!st) { markTop(id, card); return; }
+      const movingUp = top < st.last;
+      const movingDown = top > st.last;
+      st.min = Math.min(st.min, top);
+      st.max = Math.max(st.max, top);
+      st.last = top;
+      if (movingUp && (st.max - top) >= MIN_SCROLL_PX && top <= edge) {
+        startCollapse(card, id, true);
+      } else if (movingDown && (top - st.min) >= MIN_SCROLL_PX && rect.bottom >= vh - edge) {
+        startCollapse(card, id, false);
+      }
+    });
+  };
+
+  const toggleCard = top => {
+    const id = top.dataset.id, card = top.parentNode;
+    finishAnim(id);
+    const before = [...el.list.querySelectorAll('.sess.open')].map(c => ({ c, t: c.getBoundingClientRect().top }));
+    openIds[id] = !openIds[id];
+    card.classList.toggle('open', !!openIds[id]);
+    top.setAttribute('aria-expanded', String(!!openIds[id]));
+    if (openIds[id]) markTop(id, card);
+    else { delete openState[id]; stopReveal(); }
+    before.forEach(b => {
+      const bid = b.c.querySelector('.top').dataset.id;
+      if (bid !== id && openIds[bid] && openState[bid]) shiftState(openState[bid], b.c.getBoundingClientRect().top - b.t);
+    });
+    if (openIds[id]) revealCard(card);
+  };
+
+  let moveGen = 0;
+  const activeGhosts = new Set();
+  const clearMoves = () => {
+    moveGen++;
+    activeGhosts.forEach(g => g.remove());
+    activeGhosts.clear();
+  };
+
+  const render = () => { clearMoves(); finishAnims(); renderStats(); renderStatusTabs(); renderList(); renderDue(); markOpenTops(); };
+
+  /* ===== Закрытие шторки свайпом вниз ===== */
+  function enableSwipe(sheet) {
+    const ov = sheet.parentNode;
+    let y0 = 0, cand = false, drag = false, dy = 0, vy = 0, ly = 0, lt = 0;
+    const reset = () => { sheet.style.transition = ''; sheet.style.transform = ''; ov.style.background = ''; };
+
+    sheet.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) { cand = false; return; }
+      const y = e.touches[0].clientY, r = sheet.getBoundingClientRect();
+      cand = sheet.scrollTop <= 0 && (y - r.top) <= 96 && !e.target.closest('input,select,textarea,.time-wheel,.cal,.date-btn,.date-clr');
+      if (!cand) return;
+      y0 = y; ly = y; lt = e.timeStamp; dy = 0; vy = 0; drag = false;
+    }, { passive: true });
+
+    sheet.addEventListener('touchmove', e => {
+      if (!cand) return;
+      const y = e.touches[0].clientY, d = y - y0;
+      if (!drag) {
+        if (d > 6) { drag = true; sheet.style.transition = 'none'; }
+        else if (d < -6) { cand = false; return; }
+        else return;
+      }
+      e.preventDefault();
+      const dt = e.timeStamp - lt;
+      if (dt > 0) vy = 0.7 * vy + 0.3 * ((y - ly) / dt);
+      ly = y; lt = e.timeStamp;
+      dy = d > 0 ? d : d * 0.15;
+      sheet.style.transform = `translateY(${dy}px)`;
+      ov.style.background = `rgba(28,12,60,${(0.36 * (1 - Math.min(1, Math.max(0, dy) / sheet.offsetHeight))).toFixed(3)})`;
+    }, { passive: false });
+
+    const end = () => {
+      if (!cand) return;
+      cand = false;
+      if (!drag) return;
+      drag = false;
+      const h = sheet.offsetHeight;
+      if (dy > h * 0.28 || vy > 0.55) {
+        sheet.style.transition = 'transform .26s cubic-bezier(.4,0,.9,.6)';
+        sheet.style.transform = `translateY(${h}px)`;
+        ov.style.transition = 'background .26s ease';
+        ov.style.background = 'rgba(28,12,60,0)';
+        setTimeout(() => {
+          sheet.querySelector('.fa .btn')?.click();
+          ov.style.transition = '';
+          reset();
+        }, 250);
+      } else {
+        sheet.style.transition = 'transform .4s var(--spring)';
+        sheet.style.transform = 'translateY(0)';
+        ov.style.background = '';
+        setTimeout(reset, 420);
+      }
+    };
+    sheet.addEventListener('touchend', end);
+    sheet.addEventListener('touchcancel', end);
+  }
+
+  /* ===== Календари (период отчётности, дата съёмки, напоминание лиду) ===== */
+  let calY = 0, calM = 0, calPick = null;
+
+  const renderCalGrid = (calEl, year, month, a, b, hint) => {
+    const first = (new Date(year, month, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = dayOffset(0);
+    if (a && b && a > b) [a, b] = [b, a];
+    let title = new Date(year, month, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }).replace(/\s*г\.$/, '');
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+
+    let html = `<div class="cal-h"><button type="button" class="cal-nav" data-nav="-1" aria-label="Предыдущий месяц">‹</button><div class="cal-t">${title}</div><button type="button" class="cal-nav" data-nav="1" aria-label="Следующий месяц">›</button></div>`;
+    html += `<div class="cal-w">${WEEK_DAYS.map(w => `<span>${w}</span>`).join('')}</div><div class="cal-g">${'<i></i>'.repeat(first)}`;
+    for (let day = 1; day <= daysInMonth; day++) {
+      const key = `${year}-${pad(month + 1)}-${pad(day)}`;
+      let cls = 'd';
+      if (a && !b && key === a) cls += ' sel single';
+      else if (a && b) {
+        if (a === b && key === a) cls += ' sel single';
+        else if (key === a) cls += ' sel start';
+        else if (key === b) cls += ' sel end';
+        else if (key > a && key < b) cls += ' mid';
+      }
+      if (key === today) cls += ' today';
+      html += `<button type="button" class="${cls}" data-d="${key}"><span>${day}</span></button>`;
+    }
+    html += `</div>${hint ? `<div class="cal-hint">${hint}</div>` : ''}`;
+    calEl.innerHTML = html;
+  };
+
+  const drawRangeCal = () => {
+    renderCalGrid(el.cal, calY, calM, calPick || period.from, calPick ? null : period.to, calPick ? 'Выберите конец периода' : '');
+  };
+  const openCal = () => {
+    const base = period.from ? parseDate(period.from) : new Date();
+    calY = base.getFullYear(); calM = base.getMonth(); calPick = null;
+    drawRangeCal();
+    el.cal.classList.add('open');
+    el.rngBtn.setAttribute('aria-expanded', 'true');
+  };
+  const closeCal = () => {
+    el.cal.classList.remove('open');
+    el.rngBtn.setAttribute('aria-expanded', 'false');
+    calPick = null;
+  };
+
+  const createSingleCal = ({ btnEl, txtEl, calEl, inputEl, clrEl, emptyText = '' }) => {
+    let y = 0, m = 0;
+    const sync = val => {
+      inputEl.value = val || '';
+      txtEl.textContent = val ? fdate(val) : emptyText;
+      btnEl.classList.toggle('is-empty', !val);
+      if (clrEl) clrEl.classList.toggle('hide', !val);
+    };
+    const draw = () => renderCalGrid(calEl, y, m, inputEl.value || null, null, '');
+    const close = () => {
+      calEl.classList.remove('open');
+      btnEl.setAttribute('aria-expanded', 'false');
+    };
+    const open = () => {
+      const base = inputEl.value ? parseDate(inputEl.value) : new Date();
+      y = base.getFullYear();
+      m = base.getMonth();
+      draw();
+      calEl.classList.add('open');
+      btnEl.setAttribute('aria-expanded', 'true');
+      setTimeout(() => calEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30);
+    };
+
+    btnEl.addEventListener('click', e => {
+      e.stopPropagation();
+      if (calEl.classList.contains('open')) close();
+      else { closeAllCals(calEl); open(); }
+    });
+    clrEl?.addEventListener('click', e => {
+      e.stopPropagation();
+      sync('');
+      close();
+    });
+    calEl.addEventListener('click', e => {
+      e.stopPropagation();
+      const nav = e.target.closest('.cal-nav');
+      if (nav) {
+        m += +nav.dataset.nav;
+        if (m < 0) { m = 11; y--; }
+        if (m > 11) { m = 0; y++; }
+        draw();
+        return;
+      }
+      const dayBtn = e.target.closest('.d');
+      if (!dayBtn) return;
+      sync(dayBtn.dataset.d);
+      close();
+    });
+
+    return { set: val => { sync(val); close(); }, close, isOpen: () => calEl.classList.contains('open') };
+  };
+
+  const fDateCal = createSingleCal({ btnEl: el.fDateBtn, txtEl: el.fDateTxt, calEl: el.fCal, inputEl: el.fDate });
+  const lDateCal = createSingleCal({ btnEl: el.lRemindBtn, txtEl: el.lRemindTxt, calEl: el.lCal, inputEl: el.lRemind, clrEl: el.lRemindClr, emptyText: 'Не выбрано' });
+
+  const closeAllCals = except => {
+    if (except !== el.cal) closeCal();
+    if (except !== el.fCal) fDateCal.close();
+    if (except !== el.lCal) lDateCal.close();
+  };
+
+  /* ===== Инициализация справочников и обработчики ===== */
+  el.fStatus.innerHTML = STATUSES.map((s, k) => `<option value="${k}">${s}</option>`).join('');
+  const typeOpts = `<option value="">—</option>${TYPES.map(t => `<option>${t}</option>`).join('')}`;
+  el.fType.innerHTML = typeOpts;
+  el.lType.innerHTML = typeOpts;
+
+  let durOpts = '';
+  for (let m = 15; m <= 12 * 60; m += 15) {
+    durOpts += `<option value="${m / 60}">${Math.floor(m / 60)} ч ${pad(m % 60)} мин</option>`;
+  }
+  el.fDur.innerHTML = durOpts;
+  el.fTrav.innerHTML = durOpts;
+
+  ['f-dur', 'f-trav'].forEach(id => {
+    ['h', 'm'].forEach(u => makeWheel(id, u));
+    renderDuration(id);
+    $(id).addEventListener('change', () => renderDuration(id));
+  });
+
+  [el.fPhone, el.lPhone].forEach(inp => {
+    inp.value = '+7';
+    inp.addEventListener('focus', () => { if (!inp.value) inp.value = '+7'; });
+    inp.addEventListener('input', () => normalizePhone(inp));
+  });
+
+  el.fPp.addEventListener('change', syncPP);
+  el.ddBtn.addEventListener('click', () => setDD(!el.dd.classList.contains('open')));
+  el.ddList.addEventListener('click', e => {
+    e.stopPropagation();
+    const opt = e.target.closest('.dd-opt');
+    if (!opt) return;
+    period.k = opt.dataset.k;
+    if (period.k === 'custom') {
+      if (!period.from) period.from = dayOffset(-29);
+      if (!period.to) period.to = dayOffset(0);
+      openCal();
+    } else {
+      closeCal();
+    }
+    writeStore(PKEY, period);
+    syncPeriodUI();
+    renderStats();
+    setDD(false);
+  });
+
+  [el.pFrom, el.pTo].forEach(inp => inp.addEventListener('change', () => {
+    period.from = el.pFrom.value || '';
+    period.to = el.pTo.value || '';
+    writeStore(PKEY, period);
+    updateRngTxt();
+    renderStats();
+  }));
+
+  el.rngBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    setDD(false);
+    if (el.cal.classList.contains('open')) closeCal();
+    else { closeAllCals(el.cal); openCal(); }
+  });
+  el.cal.addEventListener('click', e => {
+    e.stopPropagation();
+    setDD(false);
+    const nav = e.target.closest('.cal-nav');
+    if (nav) {
+      calM += +nav.dataset.nav;
+      if (calM < 0) { calM = 11; calY--; }
+      if (calM > 11) { calM = 0; calY++; }
+      drawRangeCal();
+      return;
+    }
+    const dayBtn = e.target.closest('.d');
+    if (!dayBtn) return;
+    const key = dayBtn.dataset.d;
+    if (!calPick) { calPick = key; drawRangeCal(); return; }
+    [period.from, period.to] = calPick <= key ? [calPick, key] : [key, calPick];
+    writeStore(PKEY, period);
+    syncPeriodUI();
+    renderStats();
+    closeCal();
+  });
+
+  el.tabs.addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    clearMoves();
+    tab = b.dataset.t;
+    syncTabs();
+    renderList();
+  });
+  el.stTabs.addEventListener('click', e => {
+    const b = e.target.closest('.st-tab');
+    if (!b) return;
+    clearMoves();
+    statusFilter = b.dataset.st;
+    finishAnims();
+    renderStatusTabs();
+    renderList();
+    markOpenTops();
+    el.stTabs.querySelector('.st-tab[aria-selected="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  });
+  el.due.addEventListener('click', () => { tab = 'l'; syncTabs(); renderList(); });
+  el.addBtn.addEventListener('click', () => (tab === 'l' ? openLead() : openForm()));
+
+  el.addExp.addEventListener('click', () => expRow('', '').querySelector('.ea').focus());
+  el.exps.addEventListener('click', e => {
+    const b = e.target.closest('.rm');
+    if (!b) return;
+    const r = b.parentNode;
+    if (el.exps.querySelectorAll('.exr').length > 1) r.remove();
+    else { r.querySelector('.ea').value = ''; r.querySelector('.en').value = ''; }
+  });
+
+  el.cancel.addEventListener('click', closeForm);
+  el.ov.addEventListener('click', e => { if (e.target === el.ov) closeForm(); });
+  el.lcancel.addEventListener('click', closeLead);
+  el.lov.addEventListener('click', e => { if (e.target === el.lov) closeLead(); });
+  el.dcancel.addEventListener('click', () => closeDel(true));
+  el.dov.addEventListener('click', e => { if (e.target === el.dov) closeDel(true); });
+
+  el.dok.addEventListener('click', () => {
+    const cb = confirmCb;
+    const id = delId;
+    const kind = delKind;
+    closeDel(false);
+    if (cb) { cb(); return; }
+    if (id) {
+      if (kind === 'l') { leads = leads.filter(x => x.id !== id); writeStore(LKEY, leads); }
+      else { items = items.filter(x => x.id !== id); writeStore(KEY, items); }
+      render();
+    }
+  });
+
+  el.form.addEventListener('submit', e => {
+    e.preventDefault();
+    const ex = readExps();
+    const old = editId ? items.find(x => x.id === editId) : null;
+    const soc = fSocField.get();
+    const rec = {
+      ...(old || {}),
+      id: editId || `i${Date.now().toString(36)}`,
+      name: el.fName.value.trim(),
+      ...soc,
+      date: el.fDate.value,
+      time: el.fTime.value || '',
+      dur: Math.max(0.25, parseFloat(el.fDur.value) || 0.25),
+      trav: Math.max(0.25, parseFloat(el.fTrav.value) || 0.25),
+      price: parseFloat(el.fPrice.value) || 0,
+      exps: ex,
+      exp: ex.reduce((t, x) => t + x.amount, 0),
+      phone: phoneForSave(el.fPhone),
+      type: el.fType.value,
+      place: el.fPlace.value.trim(),
+      prepaid: el.fPp.checked,
+      prepay: el.fPp.checked ? (parseFloat(el.fPpAmt.value) || 0) : 0,
+      status: parseInt(el.fStatus.value, 10) || 0,
+      comment: el.fCom.value.trim()
+    };
+    if (rec.status >= 1 && rec.prepay < rec.price) {
+      rec.prepaid = true;
+      rec.prepay = rec.price;
+    }
+    if (!rec.name || !rec.date) return;
+    items = editId ? items.map(x => (x.id === editId ? rec : x)) : [...items, rec];
+    if (leadFrom) {
+      const lf = leadFrom;
+      leads = leads.filter(x => x.id !== lf);
+      writeStore(LKEY, leads);
+      tab = 's';
+      syncTabs();
+    }
+    if (statusFilter !== 'all' && String(rec.status) !== statusFilter) statusFilter = 'all';
+    writeStore(KEY, items);
+    render();
+    closeForm();
+  });
+
+  el.lform.addEventListener('submit', e => {
+    e.preventDefault();
+    const old = leadEditId ? leads.find(x => x.id === leadEditId) : null;
+    const soc = lSocField.get();
+    const rec = {
+      ...(old || {}),
+      id: leadEditId || `l${Date.now().toString(36)}`,
+      name: el.lName.value.trim(),
+      ...soc,
+      phone: phoneForSave(el.lPhone),
+      type: el.lType.value,
+      price: parseFloat(el.lPrice.value) || 0,
+      remind: el.lRemind.value || '',
+      note: el.lNote.value.trim(),
+      created: old?.created || Date.now()
+    };
+    if (!rec.name) return;
+    leads = leadEditId ? leads.map(x => (x.id === leadEditId ? rec : x)) : [...leads, rec];
+    writeStore(LKEY, leads);
+    render();
+    closeLead();
+  });
+
+  el.list.addEventListener('keydown', e => {
+    const tp = e.target.closest?.('.sess .top');
+    if (tp && e.target === tp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleCard(tp); }
+  });
+  el.list.addEventListener('click', e => {
+    const tp = e.target.closest('.sess .top');
+    if (tp && !e.target.closest('a')) { if (tp.parentNode.dataset.moving !== '1') toggleCard(tp); return; }
+    const b = e.target.closest('button[data-a]');
+    if (!b) return;
+    const { a, id } = b.dataset;
+    const it = items.find(x => x.id === id);
+    const ld = leads.find(x => x.id === id);
+    if (a === 'st' && it) {
+      const card = b.closest('.sess');
+      if (card?.dataset.moving === '1') return;
+      const next = parseInt(b.dataset.s, 10);
+      if (!Number.isInteger(next) || next < 0 || next >= STATUSES.length || Number(it.status) === next) return;
+      it.status = next;
+      if (next >= 1 && (+it.prepay || 0) < (+it.price || 0)) {
+        it.prepaid = true;
+        it.prepay = +it.price || 0;
+      }
+      writeStore(KEY, items);
+      renderStats();
+      if (statusFilter === 'all' || String(next) === statusFilter || !card) {
+        renderStatusTabs();
+        renderList();
+        markOpenTops();
+        return;
+      }
+      card.dataset.moving = '1';
+      card.querySelectorAll('.st-opt').forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.s) === next)));
+      const dot = card.querySelector('.sdot');
+      if (dot) {
+        dot.className = `sdot s${next}`;
+        dot.title = STATUSES[next];
+      }
+      const meta = card.querySelector('.meta');
+      if (meta) {
+        const recv = recvOf(it), rest = restOf(it);
+        meta.innerHTML = `<span>съёмка ${hrs(+it.dur || 0)}</span><span>дорога ${hrs(+it.trav || 0)}</span><span>всего ${hrs(hoursOf(it))}</span>` +
+          `${+it.exp > 0 ? `<span>расходы ${money(it.exp)}</span>` : ''}${recv > 0 ? `<span>получено ${money(recv)}</span>` : ''}` +
+          `${rest > 0 ? `<span>остаток ${money(rest)}</span>` : ''}<span>чистыми ${money(netOf(it))}</span>`;
+      }
+      const gen = moveGen;
+      setTimeout(() => {
+        if (gen !== moveGen) return;
+        delete openIds[id];
+        delete openState[id];
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !card.isConnected) {
+          renderStatusTabs();
+          renderList();
+          markOpenTops();
+          return;
+        }
+        const targetTab = el.stTabs.querySelector(`.st-tab[data-st="${next}"]`);
+        targetTab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const cr = card.getBoundingClientRect();
+        const tr = (targetTab || el.stTabs).getBoundingClientRect();
+        const dx = (tr.left + tr.width / 2) - (cr.left + cr.width / 2);
+        const dy = Math.max(10, tr.top + tr.height / 2) - (cr.top + cr.height / 2);
+        const ghost = card.cloneNode(true);
+        ghost.className = `${card.className} sess-fly`;
+        ghost.style.left = `${cr.left}px`;
+        ghost.style.top = `${cr.top}px`;
+        ghost.style.width = `${cr.width}px`;
+        ghost.style.height = `${cr.height}px`;
+        document.body.appendChild(ghost);
+        activeGhosts.add(ghost);
+
+        const prev = card.previousElementSibling;
+        const nxt = card.nextElementSibling;
+        const soleDay = prev?.classList.contains('day') && (!nxt || nxt.classList.contains('day'));
+        if (soleDay) {
+          prev.style.height = `${prev.offsetHeight}px`;
+          prev.style.overflow = 'hidden';
+          prev.style.transition = 'opacity .22s ease, height .28s cubic-bezier(.22,1,.36,1), margin .28s cubic-bezier(.22,1,.36,1)';
+        }
+        card.classList.add('leaving');
+        card.style.height = `${cr.height}px`;
+        card.style.opacity = '0';
+        card.style.transition = 'height .30s cubic-bezier(.22,1,.36,1), padding-top .30s cubic-bezier(.22,1,.36,1), padding-bottom .30s cubic-bezier(.22,1,.36,1), margin-bottom .30s cubic-bezier(.22,1,.36,1)';
+        ghost.getBoundingClientRect();
+
+        requestAnimationFrame(() => {
+          ghost.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.14)`;
+          ghost.style.opacity = '0.05';
+          card.style.height = '0px';
+          card.style.paddingTop = '0px';
+          card.style.paddingBottom = '0px';
+          card.style.marginBottom = '-8px';
+          if (soleDay) {
+            prev.style.opacity = '0';
+            prev.style.height = '0px';
+            prev.style.marginTop = '0px';
+            prev.style.marginBottom = '-8px';
+          }
+        });
+
+        setTimeout(() => {
+          ghost.remove();
+          activeGhosts.delete(ghost);
+          if (gen !== moveGen) return;
+          renderStatusTabs();
+          el.stTabs.querySelector(`.st-tab[data-st="${next}"]`)?.classList.add('bump');
+          renderList();
+          markOpenTops();
+        }, 340);
+      }, 210);
+    }
+    else if (a === 'edit') openForm(id);
+    else if (a === 'del' && it) { delKind = 's'; delId = id; openDel('Удалить фотосессию?', `${it.name}, ${fdate(it.date)}`); }
+    else if (a === 'ledit') openLead(id);
+    else if (a === 'lshoot' && ld) openForm(null, ld);
+    else if (a === 'ldone' && ld) { ld.remind = ''; writeStore(LKEY, leads); render(); }
+    else if (a === 'ldel' && ld) { delKind = 'l'; delId = id; openDel('Удалить лида?', ld.name); }
+  });
+
+  el.bkBtn.addEventListener('click', () => setTopMenu(!el.topMenu.classList.contains('open')));
+  el.openLocalBk.addEventListener('click', () => { setTopMenu(false); openBackup(); });
+  el.gdSignin.addEventListener('click', () => gdSignIn({ mode: 'popup', forceConsent: true }));
+  el.gdResume.addEventListener('click', () => gdSignIn({ mode: 'refresh', forceConsent: false }));
+  el.gdResumeOut.addEventListener('click', gdSignOut);
+  el.gdOut.addEventListener('click', gdSignOut);
+  el.gdRegrant.addEventListener('click', () => gdSignIn({ mode: 'popup', forceConsent: true }));
+  el.gdPick.addEventListener('click', openFolders);
+  el.gdExport.addEventListener('click', gdExportBackup);
+  el.gdImport.addEventListener('click', gdImportBackup);
+
+  el.fcancel.addEventListener('click', closeFolders);
+  el.fov.addEventListener('click', e => { if (e.target === el.fov) closeFolders(); });
+  el.fchoose.addEventListener('click', () => {
+    const cur = currentNav();
+    gdFolder = { id: cur.id, path: navStack.map(x => x.name).join(' / ') };
+    writeStore(GDKEY, gdFolder);
+    closeFolders();
+    renderDriveMenu();
+    setTopMenu(true);
+    showGdMsg(`Выбрана папка: ${gdFolder.path}`);
+  });
+  el.fBc.addEventListener('click', e => {
+    const b = e.target.closest('.f-crumb');
+    if (!b) return;
+    const idx = Number(b.dataset.idx);
+    if (Number.isInteger(idx) && idx >= 0 && idx < navStack.length) {
+      navStack = navStack.slice(0, idx + 1);
+      loadFolders();
+    }
+  });
+  el.fList.addEventListener('click', e => {
+    if (e.target.closest('#f-retry')) { loadFolders(); return; }
+    const item = e.target.closest('.f-item');
+    if (!item) return;
+    navStack.push({ id: item.dataset.fid, name: item.dataset.fname });
+    loadFolders();
+  });
+  el.fNewBtn.addEventListener('click', createDriveFolder);
+  el.fNewName.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); createDriveFolder(); } });
+
+  el.bclose.addEventListener('click', closeBackup);
+  el.bov.addEventListener('click', e => { if (e.target === el.bov) closeBackup(); });
+  el.bkDl.addEventListener('click', downloadBackup);
+  el.bkCopy.addEventListener('click', copyBackup);
+  el.bkModes.addEventListener('click', e => {
+    const b = e.target.closest('.bk-mode');
+    if (!b) return;
+    bkMode = b.dataset.mode === 'replace' ? 'replace' : 'merge';
+    el.bkModes.querySelectorAll('.bk-mode').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.mode === bkMode)));
+  });
+  el.bkFileBtn.addEventListener('click', () => el.bkFile.click());
+  el.bkFile.addEventListener('change', () => {
+    const f = el.bkFile.files?.[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => applyBackup(String(reader.result || ''));
+    reader.onerror = () => showBkMsg('Не удалось прочитать выбранный файл', false);
+    reader.readAsText(f);
+    el.bkFile.value = '';
+  });
+  el.bkApply.addEventListener('click', () => applyBackup(el.bkPaste.value));
+
+  document.addEventListener('click', e => {
+    if (!el.menuWrap.contains(e.target)) setTopMenu(false);
+    if (!el.dd.contains(e.target)) setDD(false);
+    if (el.cal.classList.contains('open') && !el.cal.contains(e.target) && !el.rngBtn.contains(e.target)) closeCal();
+    if (fDateCal.isOpen() && !el.fCal.contains(e.target) && !el.fDateBtn.contains(e.target)) fDateCal.close();
+    if (lDateCal.isOpen() && !el.lCal.contains(e.target) && !el.lRemindBtn.contains(e.target)) lDateCal.close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (el.topMenu.classList.contains('open')) { setTopMenu(false); return; }
+    if (el.dd.classList.contains('open')) { setDD(false); return; }
+    if (el.cal.classList.contains('open') || fDateCal.isOpen() || lDateCal.isOpen()) { closeAllCals(); return; }
+    closeForm(); closeDel(); closeLead(); closeBackup(); closeFolders();
+  });
+
+  window.addEventListener('scroll', () => {
+    if (!checkQ) { checkQ = true; requestAnimationFrame(checkCollapse); }
+    clearTimeout(idleT);
+    idleT = setTimeout(reclaim, 140);
+  }, { passive: true });
+  document.addEventListener('touchstart', () => {
+    touching = true;
+    if (revealRaf) { stopReveal(); markOpenTops(); }
+  }, { passive: true });
+  window.addEventListener('wheel', () => {
+    if (revealRaf) { stopReveal(); markOpenTops(); }
+  }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, () => {
+    touching = false;
+    clearTimeout(idleT);
+    idleT = setTimeout(reclaim, 140);
+  }, { passive: true }));
+
+  document.querySelectorAll('.sheet').forEach(enableSwipe);
+  syncPeriodUI();
+  syncTabs();
+  render();
+})();
+</script>
+</body>
+</html>
